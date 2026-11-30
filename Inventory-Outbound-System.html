@@ -42065,7 +42065,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '30Nov-r651-DELSTICK2';
+const APP_BUILD_LABEL = '01Dec-r652-BULKDEL';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
@@ -43755,6 +43755,7 @@ window.K3D.gauge='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS
     const targets = delPlan.todo.map(classify).filter(p => p && (p.kind === 'ok' || ((p.kind === 'assigned' || p.kind === 'activity') && sup))).map(p => p.r);
     if (!targets.length) { closeModal(); render(); return toast('Nothing deleted - the selection changed meanwhile.', true); }
     saving = true;
+    try { const im = (globalThis.__stoIntentDel || (globalThis.__stoIntentDel = new Map())); targets.forEach(r => im.set(fbSafeKey(syncKeyOf(r)), Date.now())); } catch (e) {}   // r652
     const removed = targets.map(r => ({ r, i: records.indexOf(r) })).sort((a, b) => b.i - a.i);
     removed.forEach(x => records.splice(x.i, 1));
     try { saveRecords(); }
