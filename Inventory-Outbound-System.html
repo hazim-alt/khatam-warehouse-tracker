@@ -9728,7 +9728,7 @@ function renderSenaraiTable() {
       if (idx === -1) return;
       rollBackCartonCounterIfSafe(records[idx]);
       logRemovedSto(records[idx], 'Deleted manually');
-      try { (globalThis.__stoIntentDel || (globalThis.__stoIntentDel = new Set())).add(fbSafeKey(syncKeyOf(records[idx]))); } catch (e) {}   // r650
+      try { (globalThis.__stoIntentDel || (globalThis.__stoIntentDel = new Map())).set(fbSafeKey(syncKeyOf(records[idx])), Date.now()); } catch (e) {}   // r650
       records.splice(idx, 1);
       saveRecords();
       renderAll();
@@ -12828,6 +12828,7 @@ function fbSafetyHost() {
   if (!h) { h = document.createElement('div'); h.id = 'fbSafetyBars'; h.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99998;display:flex;flex-direction:column;gap:6px;max-width:92vw;font:13px system-ui'; document.body.appendChild(h); }
   return h;
 }
+function fbStoIntent(k) { try { const m = globalThis.__stoIntentDel; const t = m && m.get(k); return !!t && Date.now() - t < 600000; } catch (e) { return false; } }   // r651: STO the person pressed Delete on (valid 10 min)
 function fbCanWriteNow(p) { try { return fbWritesAllowed() && !fbGuardHold(p); } catch (e) { return false; } }   // r649: background auto-writes wait until the version check / server sync is done instead of being blocked and logged as a 'problem'
 function fbRenderSafetyBars() {
   const h = fbSafetyHost(); if (!h) { document.addEventListener('DOMContentLoaded', () => { try { fbRenderSafetyBars(); } catch (e) {} }, { once: true }); return; }
@@ -14070,7 +14071,7 @@ function pushCollectionDiff(def, opts) {
     if (def.table === 'Garment_Orders') { if (!garmentExplicitDeleteKeys.has(k)) return; }
     else if (!knownSet || !knownSet.has(k)) return;
     // the server copy was changed by someone else after this device last synced it, so a "missing here" must not delete it.
-    if (keepBase && keepBase[k] !== undefined && stableStringify(prev[k]) !== keepBase[k] && !(globalThis.__stoIntentDel && globalThis.__stoIntentDel.has(k))) return;   // r650: a person's explicit STO Delete is not skipped
+    if (keepBase && keepBase[k] !== undefined && stableStringify(prev[k]) !== keepBase[k] && !(def.table === 'STO_Records' && fbStoIntent(k))) return;   // r650/r651: a person's explicit STO Delete is not skipped
     // HOTFIX HF1: a duplicate that the local cleanup dropped is NOT a deletion: if the same STO No. / DO No. is still held locally under another key, leave the server copy alone.
     if (def.table !== 'Garment_Orders' && fbIdentityStillLocal(prev[k], nowKeyed)) return;
     // r618: STO / DO / Trip records are NEVER deleted from the server unless a person on THIS device just did something (click / key / drag, incl. confirm dialogs).
@@ -14078,8 +14079,7 @@ function pushCollectionDiff(def, opts) {
     if (FB_FIELD_LEVEL_TABLES.has(def.table) && !(Date.now() - fbUserEventAt < 4000)) { blockedDel.push(k); nowKeyed[k] = prev[k]; return; }
     if (def.table === 'Fleet_Trips' && !(globalThis.__fleetIntentDel && globalThis.__fleetIntentDel.has(k))) { blockedDel.push(k); nowKeyed[k] = prev[k]; return; }   // r648 (no bulk window for trips) / r647: a trip is deleted on the server ONLY if a person pressed Delete Trip for that exact trip on this device
     updateObj[k] = null; changed = true;
-    deletedNow.push({ k, rec: prev[k] });
-    try { if (globalThis.__stoIntentDel) globalThis.__stoIntentDel.delete(k); } catch (e) {}
+    deletedNow.push({ k, rec: prev[k], intent: def.table === 'STO_Records' && fbStoIntent(k) });
     if (def.table === 'Garment_Orders') {
       garmentExplicitDeleteKeys.delete(k);
       try {
@@ -14092,9 +14092,12 @@ function pushCollectionDiff(def, opts) {
   });
   // r618: a push that would delete 3+ STO / DO / Trip records at once is only allowed right after a person confirmed it in a confirm() dialog (Delete selected / Reset ...).
   // Anything else (a stale / wrong device wiping a whole upload batch) is dropped and the server copy is re-adopted.
-  if (FB_FIELD_LEVEL_TABLES.has(def.table) && deletedNow.length >= 3 && !((globalThis.__fbBulkDeleteOkUntil || 0) > Date.now())) {
-    deletedNow.forEach(d => { delete updateObj[d.k]; nowKeyed[d.k] = prev[d.k]; blockedDel.push(d.k); });
-    deletedNow.length = 0; changed = Object.keys(updateObj).length > 0;
+  // r651: STOs the person pressed Delete on (any number, even if the push ran later and several piled up) are NOT part of this 'unexplained mass delete' guard - before, 7-11 deleted STOs were blocked together and ALL came back.
+  const unintentDel = deletedNow.filter(d => !d.intent);
+  if (FB_FIELD_LEVEL_TABLES.has(def.table) && unintentDel.length >= 3 && !((globalThis.__fbBulkDeleteOkUntil || 0) > Date.now())) {
+    unintentDel.forEach(d => { delete updateObj[d.k]; nowKeyed[d.k] = prev[d.k]; blockedDel.push(d.k); });
+    for (let i = deletedNow.length - 1; i >= 0; i--) if (!deletedNow[i].intent) deletedNow.splice(i, 1);
+    changed = Object.keys(updateObj).length > 0;
   }
   if (blockedDel.length) { console.warn('r618: blocked background delete of', blockedDel.length, def.table, 'record(s); server copy re-adopted'); pendingRemoteApply.add(def.table); }
   fbSetKnown(def.table, Object.keys(nowKeyed));
@@ -42062,7 +42065,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '30Nov-r650-DELSTICK';
+const APP_BUILD_LABEL = '30Nov-r651-DELSTICK2';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
