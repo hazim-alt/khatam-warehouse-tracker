@@ -14072,6 +14072,7 @@ function pushCollectionDiff(def, opts) {
     // r618: STO / DO / Trip records are NEVER deleted from the server unless a person on THIS device just did something (click / key / drag, incl. confirm dialogs).
     // A background "missing locally" diff (stale cache, wrong build, reset storage) is dropped and this device re-adopts the server copy.
     if (FB_FIELD_LEVEL_TABLES.has(def.table) && !(Date.now() - fbUserEventAt < 4000)) { blockedDel.push(k); nowKeyed[k] = prev[k]; return; }
+    if (def.table === 'Fleet_Trips' && !(globalThis.__fleetIntentDel && globalThis.__fleetIntentDel.has(k)) && !((globalThis.__fbBulkDeleteOkUntil || 0) > Date.now())) { blockedDel.push(k); nowKeyed[k] = prev[k]; return; }   // r647: a trip is deleted on the server ONLY if a person pressed Delete Trip for that exact trip on this device
     updateObj[k] = null; changed = true;
     deletedNow.push({ k, rec: prev[k] });
     if (def.table === 'Garment_Orders') {
@@ -30635,6 +30636,7 @@ document.getElementById('fleetTripModalDeleteBtn').addEventListener('click', () 
   if (!trip) return;
   const doDelete = () => {
     if (!confirm(`Delete ${trip.driverName || 'this'}'s trip on ${formatDateLabel(trip.date)}? This cannot be undone.`)) return;
+    (globalThis.__fleetIntentDel || (globalThis.__fleetIntentDel = new Set())).add(trip.id);
     fleetTrips = fleetTrips.filter(t => t.id !== trip.id);
     saveFleetTrips();
     closeFleetTripModal();
@@ -42055,7 +42057,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '26Nov-r646-PATAWALIVALUE';
+const APP_BUILD_LABEL = '30Nov-r647-TRIPGUARD';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
@@ -42898,6 +42900,7 @@ try {
       if (wasActive) { try { const tl = JSON.parse(localStorage.getItem('sto_removed_trip_log_v1') || '[]'); tl.unshift({ tripNo: fleetTripNumberOf(tr), at: new Date().toISOString(), by: userName(), status: tr.status, trip: JSON.parse(JSON.stringify(tr)) }); localStorage.setItem('sto_removed_trip_log_v1', JSON.stringify(tl.slice(0, 100))); } catch (e) {} }
       const idx = fleetTrips.indexOf(tr), recSnap = [];
       records.forEach(r => { if (r.tripId === tr.id) { recSnap.push({ r, tripId: r.tripId }); delete r.tripId; } });
+      (globalThis.__fleetIntentDel || (globalThis.__fleetIntentDel = new Set())).add(tr.id);
       fleetTrips.splice(idx, 1);
       try { saveFleetTrips(); if (recSnap.length) saveRecords(); }
       catch (e) { fleetTrips.splice(idx, 0, tr); recSnap.forEach(s => { s.r.tripId = s.tripId; }); try { saveFleetTrips(); } catch (e2) {} return showErr('NOT deleted - ' + (e && e.message ? e.message : e)); }
