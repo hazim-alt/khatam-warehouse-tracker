@@ -9728,6 +9728,7 @@ function renderSenaraiTable() {
       if (idx === -1) return;
       rollBackCartonCounterIfSafe(records[idx]);
       logRemovedSto(records[idx], 'Deleted manually');
+      try { (globalThis.__stoIntentDel || (globalThis.__stoIntentDel = new Set())).add(fbSafeKey(syncKeyOf(records[idx]))); } catch (e) {}   // r650
       records.splice(idx, 1);
       saveRecords();
       renderAll();
@@ -14069,7 +14070,7 @@ function pushCollectionDiff(def, opts) {
     if (def.table === 'Garment_Orders') { if (!garmentExplicitDeleteKeys.has(k)) return; }
     else if (!knownSet || !knownSet.has(k)) return;
     // the server copy was changed by someone else after this device last synced it, so a "missing here" must not delete it.
-    if (keepBase && keepBase[k] !== undefined && stableStringify(prev[k]) !== keepBase[k]) return;
+    if (keepBase && keepBase[k] !== undefined && stableStringify(prev[k]) !== keepBase[k] && !(globalThis.__stoIntentDel && globalThis.__stoIntentDel.has(k))) return;   // r650: a person's explicit STO Delete is not skipped
     // HOTFIX HF1: a duplicate that the local cleanup dropped is NOT a deletion: if the same STO No. / DO No. is still held locally under another key, leave the server copy alone.
     if (def.table !== 'Garment_Orders' && fbIdentityStillLocal(prev[k], nowKeyed)) return;
     // r618: STO / DO / Trip records are NEVER deleted from the server unless a person on THIS device just did something (click / key / drag, incl. confirm dialogs).
@@ -14078,6 +14079,7 @@ function pushCollectionDiff(def, opts) {
     if (def.table === 'Fleet_Trips' && !(globalThis.__fleetIntentDel && globalThis.__fleetIntentDel.has(k))) { blockedDel.push(k); nowKeyed[k] = prev[k]; return; }   // r648 (no bulk window for trips) / r647: a trip is deleted on the server ONLY if a person pressed Delete Trip for that exact trip on this device
     updateObj[k] = null; changed = true;
     deletedNow.push({ k, rec: prev[k] });
+    try { if (globalThis.__stoIntentDel) globalThis.__stoIntentDel.delete(k); } catch (e) {}
     if (def.table === 'Garment_Orders') {
       garmentExplicitDeleteKeys.delete(k);
       try {
@@ -42060,7 +42062,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '30Nov-r649-NOBOOTBLOCK';
+const APP_BUILD_LABEL = '30Nov-r650-DELSTICK';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
