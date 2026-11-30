@@ -12827,6 +12827,7 @@ function fbSafetyHost() {
   if (!h) { h = document.createElement('div'); h.id = 'fbSafetyBars'; h.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99998;display:flex;flex-direction:column;gap:6px;max-width:92vw;font:13px system-ui'; document.body.appendChild(h); }
   return h;
 }
+function fbCanWriteNow(p) { try { return fbWritesAllowed() && !fbGuardHold(p); } catch (e) { return false; } }   // r649: background auto-writes wait until the version check / server sync is done instead of being blocked and logged as a 'problem'
 function fbRenderSafetyBars() {
   const h = fbSafetyHost(); if (!h) { document.addEventListener('DOMContentLoaded', () => { try { fbRenderSafetyBars(); } catch (e) {} }, { once: true }); return; }
   let b = document.getElementById('fbIssueBar');
@@ -18506,7 +18507,7 @@ async function bqcFetchLinks(opts) {
           if (stableStringify(rec.qcFgLinks || []) !== stableStringify(l.qcFgLinks)) { rec.qcFgLinks = l.qcFgLinks; accChanged = true; }
           if (stableStringify(rec.distFormLinks || []) !== stableStringify(l.distFormLinks || [])) { rec.distFormLinks = l.distFormLinks || []; accChanged = true; }
           const nl = { qcFgLinks: l.qcFgLinks || [], distFormLinks: l.distFormLinks || [] }, om = accLinkMap[rec.id] || {};
-          if (stableStringify({ qcFgLinks: om.qcFgLinks || [], distFormLinks: om.distFormLinks || [] }) !== stableStringify(nl)) { accLinkMap[rec.id] = Object.assign({}, om, nl); accMapChanged = true; try { if (fbDb) fbDb.ref('AccLinks/' + fbSafeKey(rec.id)).update(nl).catch(() => {}); } catch (e) {} }
+          if (fbCanWriteNow('AccLinks') && stableStringify({ qcFgLinks: om.qcFgLinks || [], distFormLinks: om.distFormLinks || [] }) !== stableStringify(nl)) { accLinkMap[rec.id] = Object.assign({}, om, nl); accMapChanged = true; try { if (fbDb) fbDb.ref('AccLinks/' + fbSafeKey(rec.id)).update(nl).catch(() => {}); } catch (e) {} }
           if (l.qcFgLinks.length) accN++;
         });
         okTabs++; accLinkNote = accN + ' of ' + campaignAccList.length + ' Accessories row(s) have links in the sheet (matched by name)';
@@ -23844,7 +23845,7 @@ async function campaignAccFetch() {
     const rows = parseCampaignAccRows(fetched.rows, aux);
     if (!rows.length) throw new Error('No rows found in the Accessories tab.');
     { const old = new Map((campaignAccList || []).map(x => [x.id, x])); rows.forEach(rec => { const o = old.get(rec.id); if (o) { if (o.qcFgLinks) rec.qcFgLinks = o.qcFgLinks; if (o.distFormLinks) rec.distFormLinks = o.distFormLinks; } }); } // keep links pulled with the API key (the sheet read has none)
-    { let dirty = false; rows.forEach(rec => { const m = accLinkMap[rec.id] || {}; if ((m.distStatus || '') !== (rec.distStatus || '')) { accLinkMap[rec.id] = Object.assign({}, m, { distStatus: rec.distStatus || '' }); dirty = true; try { if (fbDb) fbDb.ref('AccLinks/' + fbSafeKey(rec.id) + '/distStatus').set(rec.distStatus || '').catch(() => {}); } catch (e) {} } }); if (dirty) accLinkSave(); }
+    if (fbCanWriteNow('AccLinks')) { let dirty = false; rows.forEach(rec => { const m = accLinkMap[rec.id] || {}; if ((m.distStatus || '') !== (rec.distStatus || '')) { accLinkMap[rec.id] = Object.assign({}, m, { distStatus: rec.distStatus || '' }); dirty = true; try { if (fbDb) fbDb.ref('AccLinks/' + fbSafeKey(rec.id) + '/distStatus').set(rec.distStatus || '').catch(() => {}); } catch (e) {} } }); if (dirty) accLinkSave(); }
     const changed = stableStringify(rows) !== stableStringify(campaignAccList);
     if (changed) {
       campaignAccList = rows;
@@ -42059,7 +42060,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '30Nov-r648-TRIPGUARD2';
+const APP_BUILD_LABEL = '30Nov-r649-NOBOOTBLOCK';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
