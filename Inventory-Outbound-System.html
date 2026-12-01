@@ -13966,6 +13966,7 @@ const garmentExplicitDeleteKeys = new Set(); // Firebase keys of batches the use
 // A STO that is ahead on the server (e.g. Packed) is never pushed back to an earlier stage by a device unless a person on THAT device deliberately moved it backwards
 // (drag back / Reset) within the last few seconds. Any other regression is dropped and this device re-adopts the server copy. Works whatever the cause (stale tablet, cache, race).
 const FB_STAGE_RANK = { 'Active': 0, 'Picking': 1, 'Packing': 2, 'Packed': 3, 'Shipped': 4 };
+const FB_TRIP_RANK = { 'Scheduled': 0, 'Out of Delivery': 1, 'Completed': 2 };   // r653: a trip status can never go BACKWARDS by accident either
 const fbRegressOk = new Map();      // key -> time a person deliberately moved this STO backwards on this device
 const fbLocalProgSeen = {};         // key -> last progress this device saw locally
 let fbUserEventAt = 0, fbInSetArray = false;
@@ -13979,14 +13980,18 @@ function fbNoteLocalSave(arr) {
       const k = fbSafeKey(syncKeyOf(r)), now = FB_STAGE_RANK[r.progress], was = FB_STAGE_RANK[fbLocalProgSeen[k]];
       if (intent && now !== undefined && was !== undefined && now < was) fbRegressOk.set(k, Date.now());
       fbLocalProgSeen[k] = r.progress;
+      if (r && r.destinations !== undefined) { const tn = FB_TRIP_RANK[r.status], tw = FB_TRIP_RANK[fbLocalProgSeen['T:' + k]]; if (intent && tn !== undefined && tw !== undefined && tn < tw) fbRegressOk.set('T:' + k, Date.now()); fbLocalProgSeen['T:' + k] = r.status; }   // r653
     });
   } catch (e) {}
 }
 function fbIsAccidentalRegress(table, k, nowRec, prevRec) {
-  if (table !== 'STO_Records' || !nowRec || !prevRec) return false;
-  const a = FB_STAGE_RANK[nowRec.progress], b = FB_STAGE_RANK[prevRec.progress];
+  if (!nowRec || !prevRec) return false;
+  let a, b, rk = k;
+  if (table === 'STO_Records') { a = FB_STAGE_RANK[nowRec.progress]; b = FB_STAGE_RANK[prevRec.progress]; }
+  else if (table === 'Fleet_Trips') { a = FB_TRIP_RANK[nowRec.status]; b = FB_TRIP_RANK[prevRec.status]; rk = 'T:' + k; }   // r653
+  else return false;
   if (a === undefined || b === undefined || a >= b) return false;
-  const t = fbRegressOk.get(k);
+  const t = fbRegressOk.get(rk);
   return !(t && Date.now() - t < 60000);
 }
 function pushCollectionDiff(def, opts) {
@@ -14033,7 +14038,7 @@ function pushCollectionDiff(def, opts) {
       if (bStr === undefined) return;   // this device never saw the server copy of this record: the server wins, a possibly stale copy is never pushed
       let baseRec; try { baseRec = JSON.parse(bStr); } catch (e) { return; }
       const fields = fbChangedFields(nowKeyed[k], baseRec).filter(f => stableStringify(nowKeyed[k][f]) !== stableStringify(prev[k][f]));
-      if (fields.indexOf('progress') >= 0 && fbIsAccidentalRegress(def.table, k, nowKeyed[k], prev[k])) {   // r616: would move a STO backwards without a deliberate user action -> drop it and re-adopt the server copy
+      if ((fields.indexOf('progress') >= 0 || fields.indexOf('status') >= 0) && fbIsAccidentalRegress(def.table, k, nowKeyed[k], prev[k])) {   // r616: would move a STO backwards without a deliberate user action -> drop it and re-adopt the server copy
         console.warn('Blocked accidental status regression', k, prev[k].progress, '->', nowKeyed[k].progress);
         fbBaseline[def.table][k] = stableStringify(nowKeyed[k]); pendingRemoteApply.add(def.table); return;
       }
@@ -42065,7 +42070,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '01Dec-r652-BULKDEL';
+const APP_BUILD_LABEL = '01Dec-r653-TRIPSTATUS';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
