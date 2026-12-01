@@ -18978,6 +18978,12 @@ async function distLoadPdfLib() {
   window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(w);
   distPdfLib = window.pdfjsLib; return distPdfLib;
 }
+// r654: text of the "Color / Dye Lot No" cell, e.g. "13 Colors (all dye lot) - Dusty Rosa, Khaki, Mocha Brown ..." -> ['Dusty Rosa','Khaki','Mocha Brown', ...]
+function distParseDyeLotText(t) {
+  let x = String(t || '').replace(/\s+/g, ' ').trim();
+  x = x.replace(/^.*?\d+\s*colou?rs?\s*(\([^)]*\))?\s*[-\u2013\u2014:]?\s*/i, '');
+  return x.split(/\s*,\s*/).map(v => v.replace(/[.;]+$/, '').trim()).filter(v => v && v.length <= 40);
+}
 // Parse the "Color" row of a Distribution Form -> [{colour, products:[...]}]
 async function distParsePdf(buf) {
   const lib = await distLoadPdfLib();
@@ -18990,7 +18996,18 @@ async function distParsePdf(buf) {
   const items = []; // glue pieces of one word split by ligatures (O + ff -> Off)
   raw.forEach(it => { const q = items[items.length - 1]; if (q && Math.abs(q.y - it.y) < 1.5 && it.x - (q.x + q.w) < 1.5 && it.x - (q.x + q.w) > -2 && q.b === it.b) { q.t += it.t; q.w = it.x + it.w - q.x; } else items.push({ x: it.x, y: it.y, w: it.w, t: it.t, b: it.b }); });
   const lab = items.find(it => it.b && /^colou?rs?$/i.test(it.t));
-  if (!lab) return [];
+  if (!lab) {
+    // r654: forms whose colour row is labelled "Color / Dye Lot No" (colours written in one sentence)
+    const dl = items.find(it => /colou?r\s*\/\s*dye\s*lot/i.test(it.t));
+    if (!dl) return [];
+    const ci = items.filter(it => it !== dl && it.x >= dl.x + 40).sort((a, c) => c.y - a.y || a.x - c.x);
+    const si = ci.findIndex(it => /\d+\s*colou?rs?\b/i.test(it.t));
+    if (si < 0) return [];
+    const ls = []; let ly = null;
+    for (let i = si; i < ci.length; i++) { const it = ci[i]; if (ly !== null && ly - it.y > 11) break; ls.push(it); ly = it.y; }
+    ls.sort((a, c) => (Math.abs(a.y - c.y) < 2 ? a.x - c.x : c.y - a.y));
+    return distParseDyeLotText(ls.map(it => it.t).join(' ')).map(c => ({ colour: c, products: [], implicit: true }));
+  }
   const batch = items.find(it => /^batch/i.test(it.t) && Math.abs(it.x - lab.x) < 6);
   const upper = batch ? batch.y - 3 : lab.y + 40, vx = lab.x + 60;
   let cell = items.filter(it => it.x >= vx && it.y < upper).sort((a, c) => c.y - a.y || a.x - c.x);
@@ -19048,7 +19065,7 @@ async function distParseQc(buf) {
   }
   return out;
 }
-var DIST_PV = 3; // parser version: shared/saved colour records older than this are ignored and re-read
+var DIST_PV = 4; // parser version: shared/saved colour records older than this are ignored and re-read
 var distFbLoaded = false;
 function distNormRec(c) { c = c || {}; return { v: DIST_PV, ts: c.ts || Date.now(), groups: (c.groups || []).map(g => ({ colour: g.colour, products: g.products || [], implicit: !!g.implicit })), qcs: c.qcs || [], notPdf: !!c.notPdf }; }
 // Shared cache in Firebase (node DistFormColours/<fileId>): first device reads the PDF, every other device just loads the result.
@@ -19084,7 +19101,7 @@ async function distColourEnsure() {
   if (!key) return;
   const files = new Map();
   rqAllFgRows().forEach(r => rqLinks(r, 'distForm').concat(rqLinks(r, 'qcFg')).forEach(l => { const id = distFileId(l.url); if (id) files.set(id, l.text || ''); }));
-  const todo = [...files.keys()].filter(id => { const c = distColourCache[id]; return !c || (c.err && Date.now() - (c.ts || 0) > 600000); });
+  const todo = [...files.keys()].filter(id => { const c = distColourCache[id]; return !c || (!c.err && (c.v || 0) < DIST_PV) || (c.err && Date.now() - (c.ts || 0) > 600000); });   // r654: records read by an older parser are read again once
   if (!todo.length) return;
   distColourBusy = true; let changed = false;
   for (const id of todo) {
@@ -42070,7 +42087,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '01Dec-r653-TRIPSTATUS';
+const APP_BUILD_LABEL = '01Dec-r654-DYELOTCOLOUR';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
