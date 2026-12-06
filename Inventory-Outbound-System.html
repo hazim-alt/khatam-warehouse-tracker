@@ -13711,11 +13711,15 @@ function fbCloneRecord(r) { return (r && typeof r === 'object') ? JSON.parse(JSO
 function fbCloneRecords(arr) { return (arr || []).map(fbCloneRecord); }
 function fbCloneMap(map) { const o = {}; Object.keys(map || {}).forEach(k => { o[k] = fbCloneRecord(map[k]); }); return o; }
 function fbBvStamp() { const v = Math.max((Date.now() + (Number(globalThis.__fbSrvOff) || 0)) * 1000 + Math.floor(Math.random() * 1000), (fbBvStamp.last || 0) + 1); fbBvStamp.last = v; return v; }   // PHASE 2: server-time based (.info/serverTimeOffset) so a wrong device clock cannot out-run or lag other devices; strictly increasing per device; always >= 1.7e15 (above every old stamp)   // PHASE 2: strictly increasing on this device and time-ordered across devices (the old stamp wrapped every ~11.6 days); always >= 1.7e15, above every old stamp
+const FB_ENC_RE = /[.#$\[\]\/]/g, FB_DEC_RE = /%(2E|23|24|5B|5D|2F)/g;
+function fbEncSnapObj(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return o; const r = {}; Object.keys(o).forEach(k => { r[String(k).replace(FB_ENC_RE, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'))] = o[k]; }); return r; }
+function fbDecSnapObj(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return o; const r = {}; Object.keys(o).forEach(k => { r[String(k).replace(FB_DEC_RE, (m, h) => String.fromCharCode(parseInt(h, 16)))] = o[k]; }); return r; }
 function fbStripRvMap(map) {
   const out = {};
   Object.keys(map || {}).forEach(k => {
     const r = map[k];
     if (r && typeof r === 'object' && ('_rv' in r || '_bv' in r || '_adj' in r)) { const c = Object.assign({}, r); delete c._rv; delete c._bv; delete c._adj; out[k] = c; } else out[k] = r;
+    const q = out[k]; if (q && typeof q === 'object' && q.stoSnapshot && typeof q.stoSnapshot === 'object' && Object.keys(q.stoSnapshot).some(x => /%(2E|23|24|5B|5D|2F)/.test(x))) out[k] = Object.assign({}, q, { stoSnapshot: fbDecSnapObj(q.stoSnapshot) });   // r655
   });
   return out;
 }
@@ -14109,6 +14113,7 @@ function pushCollectionDiff(def, opts) {
   try { dhRecordDeletions(def.table, deletedNow); } catch (e) { console.warn('delete history failed', e); }
   if (!changed) return;
   fbLastServerSnapshot[def.table] = FB_BASELINE_TABLES.has(def.table) ? fbCloneMap(nowKeyed) : nowKeyed;
+  if (def.table === 'DO_Records') Object.keys(updateObj).forEach(p => { const v = updateObj[p]; if (v && typeof v === 'object' && !Array.isArray(v)) { if (p.indexOf('/') < 0 && v.stoSnapshot) updateObj[p] = Object.assign({}, v, { stoSnapshot: fbEncSnapObj(v.stoSnapshot) }); else if (/\/stoSnapshot$/.test(p)) updateObj[p] = fbEncSnapObj(v); } });   // r655
   collectionPushInFlight.add(def.table);
   const pushMain = () => fbChunkedUpdate(fbDb.ref(def.table), updateObj);
   let pushAll;
@@ -42087,7 +42092,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '01Dec-r654-DYELOTCOLOUR';
+const APP_BUILD_LABEL = '03Dec-r655-DOSNAPKEY';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
