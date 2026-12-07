@@ -16862,10 +16862,24 @@ function productionSummaryComputeKpis() {
     if (totalValueRow) balanceValue += Math.max(0, totalValueRow - receiveValueRow);
     if (Math.max(0, receiveFgRow - qtyRow) && totalValueRow) extraValue += Math.max(0, receiveValueRow - totalValueRow);
   });
+  // r657 (Shaila 07 Dec: garment = Summary sheet only, columns J and T): with no filter active, Garment Projected Qty/Value are the Summary tab's own J/T totals.
+  let garmentOverride = null;
+  { const f = productionSummaryCollectionFilters || {};
+    const noFilter = !productionSummaryLocationFilter && Object.keys(f).every(k => !f[k] || !f[k].length);
+    const src = noFilter && (campaignTimelineList || []).find(r => Number(r.sumTotQty) > 0);
+    if (src) {
+      const accRows = rows.filter(r => productionSummaryRowType(r) === 'Accessories');
+      const accQ = accRows.reduce((a, r) => a + (Number(r.quantity) || 0) + (Number(r.projQtyAdj) || 0), 0);
+      const accV = accRows.reduce((a, r) => a + (Number(r.totalValue) || 0), 0);
+      garmentOverride = Number(src.sumTotQty);
+      projectedQty = garmentOverride + accQ;
+      if (Number(src.sumTotVal) > 0) { projectedValue = Number(src.sumTotVal) + accV; rowsWithValue = Math.max(rowsWithValue, 1); }
+    } }
   const receivingPct = projectedQty ? Math.round((receivingQty / projectedQty) * 1000) / 10 : 0;
   const balancePct = projectedQty ? Math.round((balancePcs / projectedQty) * 1000) / 10 : 0;
   let garmentQty = 0, accQty = 0;
   rows.forEach(r => { const q = (Number(r.quantity) || 0) + (Number(r.projQtyAdj) || 0); if (productionSummaryRowType(r) === 'Accessories') accQty += q; else garmentQty += q; });
+  if (garmentOverride !== null) garmentQty = garmentOverride;
   return {
     garmentQty, accQty,
     totalSeries: seriesSet.size, projectedQty, receivingQty, receivingPct, projectedValue, receivingValue, hasValue: rowsWithValue > 0,
@@ -21851,7 +21865,7 @@ async function campaignTimelineFetchGvizRowsReliable(url) {
 function campaignTimelineIsBlankVal(v) {
   return v === undefined || v === null || v === '' || v === 0;
 }
-const campaignTimelineSheetNumKeys = new Set(['sheetReceiveFg', 'sheetReceiveValue', 'sheetVariancePcs', 'sheetVarianceValue', 'projQtyAdj', 'projValAdj']);
+const campaignTimelineSheetNumKeys = new Set(['sheetReceiveFg', 'sheetReceiveValue', 'sheetVariancePcs', 'sheetVarianceValue', 'projQtyAdj', 'projValAdj', 'sumTotQty', 'sumTotVal']);
 function campaignTimelineMergeFetchedRows(newRows, oldRows, dropMissing) {
   const oldMap = new Map(oldRows.map(r => [r.id, r]));
   const seenIds = new Set();
@@ -21980,6 +21994,7 @@ async function fetchCampaignTimelineFromGoogleSheets() {
     const errors = [];
     const infoParts = [];
     let summaryPatawaliRows = [];
+    let summaryTot = null; // r657: Summary-tab J (qty) / T (value) totals over its real data rows
     let patawaliIdSet = null; // ids of Patawali-tab rows read in THIS refresh (null = Patawali tab not read successfully)
     if (summary) {
       try {
@@ -22009,6 +22024,8 @@ async function fetchCampaignTimelineFromGoogleSheets() {
         // rows. Per her request, when that link is filled in, skip PATAWALI here so it doesn't show
         // duplicate/incomplete rows alongside the real ones. If she hasn't pasted a Patawali link,
         // keep these as a fallback so PATAWALI data doesn't just disappear.
+        { const real = summaryRows.filter(r => r.series && !/^\s*total/i.test(r.series) && !/^\s*total/i.test(r.officialProductName || ''));
+          summaryTot = { qty: real.reduce((a, r) => a + (Number(r.quantity) || 0), 0), value: Math.round(real.reduce((a, r) => a + (Number(r.totalValue) || 0), 0) * 100) / 100, rows: real.length }; window.__ctSummaryTot = summaryTot; }
         if (patawali) {
           summaryPatawaliRows = summaryRows.filter(row => campaignTimelineNormHeader(row.series).indexOf('patawali') !== -1);
           summaryRows = summaryRows.filter(row => campaignTimelineNormHeader(row.series).indexOf('patawali') === -1);
@@ -22048,6 +22065,7 @@ async function fetchCampaignTimelineFromGoogleSheets() {
       catch (e) { errors.push(`"Patawali" link — ${e.message}`); }
     }
     if (!mapped.length) throw new Error(errors.length ? errors.join(' | ') : 'No valid rows found from either link.');
+    if (summaryTot && summaryTot.qty > 0) mapped.forEach(r => { r.sumTotQty = summaryTot.qty; r.sumTotVal = summaryTot.value; });   // r657
     // Sanity guard: if this fetch came back with far fewer rows than what's already in the system
     // (half or less), that's a sign the fetch itself broke/timed out partway rather than the sheet
     // genuinely losing that many rows at once — bail out and keep the existing data untouched instead
@@ -42098,7 +42116,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '07Dec-r656-PROJSUMMARY';
+const APP_BUILD_LABEL = '07Dec-r657-SUMMARYTOTALS';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
