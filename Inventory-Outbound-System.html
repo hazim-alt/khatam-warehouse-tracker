@@ -21437,6 +21437,7 @@ function parseCampaignTimelineRows(rows, sheetLabel, rawHeaderRows, deterministi
     if (!row || !row.length) continue;
     const series = idx.series !== -1 ? campaignTimelineCellText(row[idx.series]) : '';
     const officialName = idx.officialProductName !== -1 ? campaignTimelineCellText(row[idx.officialProductName]) : '';
+    if (/^\s*total\b/i.test(series) || /^\s*total\b/i.test(officialName)) continue;   // r658: 'Total accessories' / 'TOTAL ALL PRODUCTS' lines are sheet totals, not product rows
     if (!series && !officialName) { // skip blank padding rows (diagnostic: remember skipped rows that still carry a Quantity)
       try {
         const sq = idx.quantity !== -1 ? campaignTimelineCellNum(row[idx.quantity]) : 0;
@@ -22084,6 +22085,7 @@ async function fetchCampaignTimelineFromGoogleSheets() {
     const fullFetch = !hardErrors.length && infoParts.length === expectedTabs && mapped.length > 0;
     const prevCount = campaignTimelineList.length;
     campaignTimelineList = campaignTimelineMergeFetchedRows(mapped, campaignTimelineList, fullFetch);
+    campaignTimelineList = campaignTimelineList.filter(r => !(/^\s*total\b/i.test(r.series || '') || /^\s*total\b/i.test(r.officialProductName || '')));   // r658
     // Patawali = Patawali tab ONLY (Oct 27, 2026, per Shaila: Patawali amount was 455,059 vs 236,982 in the sheet): once the Patawali tab was read
     // successfully, any other PATAWALI row left in the list (old rows / Summary-derived / stale copies) is removed.
     if (patawaliIdSet) {
@@ -42116,7 +42118,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '07Dec-r657-SUMMARYTOTALS';
+const APP_BUILD_LABEL = '07Dec-r658-NOTOTALROWS';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
