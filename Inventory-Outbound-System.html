@@ -16850,6 +16850,7 @@ function productionSummaryComputeKpis() {
     // "—" (not a misleading "RM0.00") while she hasn't filled that column in for any row at all.
     const totalValueRow = Number(r.totalValue) || 0;
     if (totalValueRow) { projectedValue += totalValueRow; rowsWithValue++; }
+    if (Number(r.projValAdj)) { projectedValue += Number(r.projValAdj); if (!totalValueRow) rowsWithValue++; }   // r656
     const receiveValueRow = campaignTimelineLinkedReceiveValue(r);
     receivingValue += receiveValueRow;
     // Balance/Extra — per Shaila's request (Sep 25, 2026, "match kan data nya") — summed with the EXACT
@@ -21850,7 +21851,7 @@ async function campaignTimelineFetchGvizRowsReliable(url) {
 function campaignTimelineIsBlankVal(v) {
   return v === undefined || v === null || v === '' || v === 0;
 }
-const campaignTimelineSheetNumKeys = new Set(['sheetReceiveFg', 'sheetReceiveValue', 'sheetVariancePcs', 'sheetVarianceValue', 'projQtyAdj']);
+const campaignTimelineSheetNumKeys = new Set(['sheetReceiveFg', 'sheetReceiveValue', 'sheetVariancePcs', 'sheetVarianceValue', 'projQtyAdj', 'projValAdj']);
 function campaignTimelineMergeFetchedRows(newRows, oldRows, dropMissing) {
   const oldMap = new Map(oldRows.map(r => [r.id, r]));
   const seenIds = new Set();
@@ -22028,12 +22029,17 @@ async function fetchCampaignTimelineFromGoogleSheets() {
         campaignTimelineFillPatawaliTotalValue(patawaliRowsParsed, summaryPatawaliRows);
         // Projected Qty follows the Summary tab (Oct 27, 2026, per Shaila "untuk projected ikut summary je"): the difference between the
         // Summary tab's PATAWALI total and the Patawali tab's total is carried on the first Patawali row (projQtyAdj) and added in the dashboard KPIs.
-        patawaliRowsParsed.forEach(r => { r.projQtyAdj = 0; });
+        patawaliRowsParsed.forEach(r => { r.projQtyAdj = 0; r.projValAdj = 0; });
         if (summaryPatawaliRows.length) {
           const sumSummary = summaryPatawaliRows.reduce((a, r) => a + (Number(r.quantity) || 0), 0);
           const sumPat = patawaliRowsParsed.reduce((a, r) => a + (Number(r.quantity) || 0), 0);
           // DISABLED (r447): the Summary PATAWALI rows did not total what was expected (garment became 698,669). Kept at 0 until the real cause is confirmed.
-          window.__ctPatawaliDiag = { sumSummary, sumPat, rows: summaryPatawaliRows.length };
+          // r656 (Shaila 07 Dec: "ambil lajur J (Quantity FG Order pcs) dan T (Total Value) untuk projected"): Patawali rows come from the Patawali tab whose totals differ from the Summary tab. Carry the difference on the first Patawali row so Projected Qty/Value equal the Summary tab's J/T.
+          const valSummary = summaryPatawaliRows.reduce((a, r) => a + (Number(r.totalValue) || 0), 0);
+          const valPat = patawaliRowsParsed.reduce((a, r) => a + (Number(r.totalValue) || 0), 0);
+          const adjQ = sumSummary - sumPat, adjV = Math.round((valSummary - valPat) * 100) / 100;
+          if (patawaliRowsParsed.length && sumSummary > 0 && Math.abs(adjQ) <= sumSummary) { patawaliRowsParsed[0].projQtyAdj = adjQ; if (valSummary > 0 && Math.abs(adjV) <= valSummary) patawaliRowsParsed[0].projValAdj = adjV; }
+          window.__ctPatawaliDiag = { sumSummary, sumPat, valSummary, valPat, adjQ, adjV, rows: summaryPatawaliRows.length };
         }
         mapped = mapped.concat(patawaliRowsParsed);
         if (patawaliRowsParsed.length) patawaliIdSet = new Set(patawaliRowsParsed.map(r => r.id));
@@ -42092,7 +42098,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '03Dec-r655-DOSNAPKEY';
+const APP_BUILD_LABEL = '07Dec-r656-PROJSUMMARY';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
