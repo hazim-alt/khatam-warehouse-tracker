@@ -16874,6 +16874,14 @@ function productionSummaryComputeKpis() {
       garmentOverride = Number(src.sumTotQty);
       projectedQty = garmentOverride + accQ;
       if (Number(src.sumTotVal) > 0) { projectedValue = Number(src.sumTotVal) + accV; rowsWithValue = Math.max(rowsWithValue, 1); }
+      // r659: Receiving = Summary tab column L (Quantity FG Received) / U (Receive Value); accessories keep their own Accessories-tab figures.
+      if (src.sumTotRec !== undefined && src.sumTotRec !== null) {
+        const accRec = accRows.reduce((a, r) => { const m = campaignTimelineMatchReceiving(r); return a + ((m.acc && Number(m.acc.totalReceived)) || 0); }, 0);
+        receivingQty = Number(src.sumTotRec) + accRec;
+        if (Number(src.sumTotRecVal) > 0) receivingValue = Number(src.sumTotRecVal) + accRows.reduce((a, r) => a + campaignTimelineLinkedReceiveValue(r), 0);
+        balancePcs = Math.max(0, projectedQty - receivingQty);
+        if (Number(src.sumTotVal) > 0 && Number(src.sumTotRecVal) > 0) balanceValue = Math.max(0, projectedValue - receivingValue);
+      }
     } }
   const receivingPct = projectedQty ? Math.round((receivingQty / projectedQty) * 1000) / 10 : 0;
   const balancePct = projectedQty ? Math.round((balancePcs / projectedQty) * 1000) / 10 : 0;
@@ -21866,7 +21874,7 @@ async function campaignTimelineFetchGvizRowsReliable(url) {
 function campaignTimelineIsBlankVal(v) {
   return v === undefined || v === null || v === '' || v === 0;
 }
-const campaignTimelineSheetNumKeys = new Set(['sheetReceiveFg', 'sheetReceiveValue', 'sheetVariancePcs', 'sheetVarianceValue', 'projQtyAdj', 'projValAdj', 'sumTotQty', 'sumTotVal']);
+const campaignTimelineSheetNumKeys = new Set(['sheetReceiveFg', 'sheetReceiveValue', 'sheetVariancePcs', 'sheetVarianceValue', 'projQtyAdj', 'projValAdj', 'sumTotQty', 'sumTotVal', 'sumTotRec', 'sumTotRecVal']);
 function campaignTimelineMergeFetchedRows(newRows, oldRows, dropMissing) {
   const oldMap = new Map(oldRows.map(r => [r.id, r]));
   const seenIds = new Set();
@@ -22026,7 +22034,7 @@ async function fetchCampaignTimelineFromGoogleSheets() {
         // duplicate/incomplete rows alongside the real ones. If she hasn't pasted a Patawali link,
         // keep these as a fallback so PATAWALI data doesn't just disappear.
         { const real = summaryRows.filter(r => r.series && !/^\s*total/i.test(r.series) && !/^\s*total/i.test(r.officialProductName || ''));
-          summaryTot = { qty: real.reduce((a, r) => a + (Number(r.quantity) || 0), 0), value: Math.round(real.reduce((a, r) => a + (Number(r.totalValue) || 0), 0) * 100) / 100, rows: real.length }; window.__ctSummaryTot = summaryTot; }
+          summaryTot = { qty: real.reduce((a, r) => a + (Number(r.quantity) || 0), 0), value: Math.round(real.reduce((a, r) => a + (Number(r.totalValue) || 0), 0) * 100) / 100, rec: real.reduce((a, r) => a + (Number(r.sheetReceiveFg) || 0), 0), recVal: Math.round(real.reduce((a, r) => a + (Number(r.sheetReceiveValue) || 0), 0) * 100) / 100, rows: real.length }; window.__ctSummaryTot = summaryTot; }
         if (patawali) {
           summaryPatawaliRows = summaryRows.filter(row => campaignTimelineNormHeader(row.series).indexOf('patawali') !== -1);
           summaryRows = summaryRows.filter(row => campaignTimelineNormHeader(row.series).indexOf('patawali') === -1);
@@ -22066,7 +22074,7 @@ async function fetchCampaignTimelineFromGoogleSheets() {
       catch (e) { errors.push(`"Patawali" link — ${e.message}`); }
     }
     if (!mapped.length) throw new Error(errors.length ? errors.join(' | ') : 'No valid rows found from either link.');
-    if (summaryTot && summaryTot.qty > 0) mapped.forEach(r => { r.sumTotQty = summaryTot.qty; r.sumTotVal = summaryTot.value; });   // r657
+    if (summaryTot && summaryTot.qty > 0) mapped.forEach(r => { r.sumTotQty = summaryTot.qty; r.sumTotVal = summaryTot.value; r.sumTotRec = summaryTot.rec; r.sumTotRecVal = summaryTot.recVal; });   // r657
     // Sanity guard: if this fetch came back with far fewer rows than what's already in the system
     // (half or less), that's a sign the fetch itself broke/timed out partway rather than the sheet
     // genuinely losing that many rows at once — bail out and keep the existing data untouched instead
@@ -42118,7 +42126,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '07Dec-r658-NOTOTALROWS';
+const APP_BUILD_LABEL = '07Dec-r659-SUMMARYRECEIVE';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
