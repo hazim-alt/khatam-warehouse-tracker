@@ -13729,7 +13729,7 @@ function fbStripRvMap(map) {
   const out = {};
   Object.keys(map || {}).forEach(k => {
     const r = map[k];
-    if (r && typeof r === 'object' && ('_rv' in r || '_bv' in r || '_adj' in r)) { const c = Object.assign({}, r); delete c._rv; delete c._bv; delete c._adj; out[k] = c; } else out[k] = r;
+    if (r && typeof r === 'object' && ('_rv' in r || '_bv' in r || '_adj' in r || '_ub' in r)) { const c = Object.assign({}, r); delete c._rv; delete c._bv; delete c._adj; delete c._ub; out[k] = c; } else out[k] = r;
     const q = out[k]; if (q && typeof q === 'object' && q.stoSnapshot && typeof q.stoSnapshot === 'object' && Object.keys(q.stoSnapshot).some(x => /%(2E|23|24|5B|5D|2F)/.test(x))) out[k] = Object.assign({}, q, { stoSnapshot: fbDecSnapObj(q.stoSnapshot) });   // r655
   });
   return out;
@@ -13761,7 +13761,7 @@ function fbBaselineFrom(arr) { const m = {}; arr.forEach(r => { m[fbSafeKey(sync
 // (3) an incoming server snapshot keeps this device's pending edits on top of the server copy (field by field), (4) a duplicate never causes a server delete, (5) deterministic duplicate choice.
 const FB_FIELD_LEVEL_TABLES = new Set(['STO_Records', 'DO_Records', 'Fleet_Trips']);
 const fbGateReady = {};   // table -> true once the server snapshot has been read AND adopted on this device (baseline loaded)
-const FB_META_FIELDS = new Set(['_rv', '_bv', '_adj', '_syncId']);
+const FB_META_FIELDS = new Set(['_rv', '_bv', '_adj', '_syncId', '_ub']);
 function fbGateClosedTables() { return [...FB_KEEP_LOCAL_TABLES].filter(t => !fbGateReady[t]); }
 function fbChangedFields(local, base) {
   const out = [], keys = new Set([...Object.keys(base || {}), ...Object.keys(local || {})]);
@@ -14016,6 +14016,7 @@ function pushCollectionDiff(def, opts) {
   if (fbTableHeld(def.table)) return;   // r633: offline / not yet validated against the server: nothing is sent, the change stays on this device
   if (fbPushBackoffActive(def.table)) return;   // r632: a failed push waits (controlled back-off / parked) instead of being re-sent every 2 s; 'Sync Now' releases it
   // HOTFIX HF1: nothing is pushed for the workflow tables until this device has READ the server copy and adopted it. A failed or slow read keeps everything held back.
+  if (def.table === 'Users' && !globalThis.__fbUsersGate) { if (!globalThis.__fbUsersGateT0) globalThis.__fbUsersGateT0 = Date.now(); if (Date.now() - globalThis.__fbUsersGateT0 > 30000 && typeof fbConnected !== 'undefined' && fbConnected) globalThis.__fbUsersGate = true; else return; }   // r662: no account push before the server accounts were read and adopted (30 s fallback when the server has none)
   if (FB_KEEP_LOCAL_TABLES.has(def.table) && !fbGateReady[def.table]) return;
   const arr = def.getArray().filter(r => r && typeof r === 'object' && !Array.isArray(r));   // r634: a stray non-record entry (e.g. the text "x") in a local array used to get a NEW random key on every sync pass and so created a new junk record on the server each time
   const prev = fbLastServerSnapshot[def.table] || {};
@@ -14079,7 +14080,7 @@ function pushCollectionDiff(def, opts) {
     // r615 (FU7): the server copy of this record is NOT in this device's snapshot cache, yet this device HAS seen the record before (baseline) -> never push the whole local
     // (possibly stale) record over whatever the server holds. Only a record this device created itself (no baseline) is written whole.
     if (FB_FIELD_LEVEL_TABLES.has(def.table) && keepBase && keepBase[k] !== undefined) return;
-    updateObj[k] = FB_PROTECTED_TABLES.has(def.table) ? Object.assign({}, nowKeyed[k], { _rv: FB_SV }, (FB_FIELD_LEVEL_TABLES.has(def.table) || FB_RM_GUARD_TABLES.has(def.table) || def.table === 'Users') ? { _bv: fbBvStamp() } : {}) : nowKeyed[k]; changed = true;   // r661: Users carry _bv too
+    updateObj[k] = FB_PROTECTED_TABLES.has(def.table) ? Object.assign({}, nowKeyed[k], { _rv: FB_SV }, (FB_FIELD_LEVEL_TABLES.has(def.table) || FB_RM_GUARD_TABLES.has(def.table) || def.table === 'Users') ? Object.assign({ _bv: fbBvStamp() }, def.table === 'Users' ? { _ub: APP_BUILD_NUM } : {}) : {}) : nowKeyed[k]; changed = true;   // r661: Users carry _bv; r662: and _ub (build number) so the Rules can refuse older builds
   });
   // Oct 14, 2026 (per Shaila: "kalau tkde sapa2 yg delete tkkn hilang" — applies to EVERY table): a push may only delete a record this device itself
   // held in its own array (known keys, persisted across reloads). A record that merely appeared on the server and was never in THIS device's array
@@ -14304,9 +14305,10 @@ function applyServerSnapshot(table) {
       if (keptLocal) { remoteArr = out; if (def.sortKey) remoteArr.sort((a, b) => def.sortKey(a).localeCompare(def.sortKey(b))); }
     } catch (e) { console.warn('keep-local merge failed', e); keptLocal = false; remoteArr = remoteOnlyArr; }
   }
-  if (stableStringify(remoteArr) === stableStringify(def.getArray())) { if (FB_BASELINE_TABLES.has(table)) { fbBaseline[table] = fbBaselineFrom(remoteOnlyArr); if (FB_KEEP_LOCAL_TABLES.has(table)) fbGateReady[table] = true; } pendingRemoteApply.delete(table); return; }
+  if (stableStringify(remoteArr) === stableStringify(def.getArray())) { if (FB_BASELINE_TABLES.has(table)) { fbBaseline[table] = fbBaselineFrom(remoteOnlyArr); if (FB_KEEP_LOCAL_TABLES.has(table)) fbGateReady[table] = true; } if (table === 'Users') globalThis.__fbUsersGate = true; pendingRemoteApply.delete(table); return; }
   if (isUserActivelyTyping() || isTableDirty(table)) { pendingRemoteApply.add(table); return; }
   def.setArray(FB_BASELINE_TABLES.has(table) ? fbCloneRecords(remoteArr) : remoteArr);
+  if (table === 'Users') globalThis.__fbUsersGate = true;   // r662
   if (FB_BASELINE_TABLES.has(table)) { fbBaseline[table] = fbBaselineFrom(remoteOnlyArr); if (FB_KEEP_LOCAL_TABLES.has(table)) fbGateReady[table] = true; if (keptLocal) { try { pushCollectionDiff(def, { skipEmptyGuard: true }); } catch (e) { console.warn('re-push of kept local changes failed', e); } } }
   try { fbSetKnown(table, def.getArray().map(r => fbSafeKey(syncKeyOf(r)))); } catch (e) {}
   if (def.afterPull) def.afterPull();
@@ -42138,7 +42140,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '08Dec-r661-USERSBV';
+const APP_BUILD_LABEL = '08Dec-r662-USERSGATE';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
