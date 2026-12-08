@@ -14079,7 +14079,7 @@ function pushCollectionDiff(def, opts) {
     }
     // r615 (FU7): the server copy of this record is NOT in this device's snapshot cache, yet this device HAS seen the record before (baseline) -> never push the whole local
     // (possibly stale) record over whatever the server holds. Only a record this device created itself (no baseline) is written whole.
-    if (FB_FIELD_LEVEL_TABLES.has(def.table) && keepBase && keepBase[k] !== undefined) return;
+    if ((FB_FIELD_LEVEL_TABLES.has(def.table) || def.table === 'Users') && keepBase && keepBase[k] !== undefined) return;   // r663: Users too - a deleted account is never revived by a device that still holds it
     updateObj[k] = FB_PROTECTED_TABLES.has(def.table) ? Object.assign({}, nowKeyed[k], { _rv: FB_SV }, (FB_FIELD_LEVEL_TABLES.has(def.table) || FB_RM_GUARD_TABLES.has(def.table) || def.table === 'Users') ? Object.assign({ _bv: fbBvStamp() }, def.table === 'Users' ? { _ub: APP_BUILD_NUM } : {}) : {}) : nowKeyed[k]; changed = true;   // r661: Users carry _bv; r662: and _ub (build number) so the Rules can refuse older builds
   });
   // Oct 14, 2026 (per Shaila: "kalau tkde sapa2 yg delete tkkn hilang" — applies to EVERY table): a push may only delete a record this device itself
@@ -14396,6 +14396,7 @@ function syncSettingsKeys() {
   return [SLA_KEY, CARTON_COUNTER_KEY, DO_COUNTER_KEY, STICKER_KEY, DAILY_TARGETS_KEY, CAMPAIGN_MODE_KEY, DAILY_TARGETS_CAMPAIGN_SNAPSHOT_KEY, INBOUND_ALERT_SETTINGS_KEY, EMAILJS_SETTINGS_KEY, ADMIN_PASSWORD_KEY, PACKING_STATION_RR_KEY, STAFF_SCHEDULE_KEY, STATION_PRESENCE_KEY, 'dtp_settings_v1', 'dtp_history_v1', REQ_STOCK_TEMPLATE_KEY, ITEM_MASTER_IMPORTED_AT_KEY, CAMPAIGN_TIMELINE_GSHEET_URLS_KEY, PRODUCTION_SUMMARY_SUPPLIER_LOCATIONS_KEY, ITEM_MASTER_GSHEET_LINKS_KEY, ITEM_MASTER_PRICE_GSHEET_URL_KEY, STOCK_AVAILABLE_GSHEET_URL_KEY, REMOVED_STO_LOG_KEY];
 }
 const FB_SETTINGS_TABLE = 'AppSettings';
+const fbSettingsSeen = {};   // r664: key -> the value this device last had in common with the server
 function pushSettingsDiff() {
   if (!fbDb) return;
   if (!fbWritesAllowed()) return;   // r638: version not verified yet -> hold quietly (same rule as pushCollectionDiff); the change is re-sent by the next sync pass, no false alarm
@@ -14404,9 +14405,14 @@ function pushSettingsDiff() {
   const settingsKeys = syncSettingsKeys();
   const updateObj = {};
   let changed = false;
+  if (settingsApplyPending) return;   // r664: an incoming server value is still waiting to be adopted on this device - nothing is pushed until it has been
   settingsKeys.forEach(k => {
     const local = localStorage.getItem(k);
-    if (local !== null && local !== remoteMap[k]) { updateObj[k] = local; changed = true; }
+    if (local !== null && local !== remoteMap[k]) {
+      // r664: this device did not change the setting since it last matched the server -> the server copy is newer; keep it (SLA / carton counters keep their own merge logic)
+      if (remoteMap[k] !== undefined && k !== SLA_KEY && k !== CARTON_COUNTER_KEY && (!(k in fbSettingsSeen) || fbSettingsSeen[k] === local)) return;
+      updateObj[k] = local; changed = true;
+    }
   });
   Object.keys(updateObj).forEach(k => { delete fbSettingsKeep[k]; });
   if (!changed) return;
@@ -14460,6 +14466,7 @@ function applySettingsSnapshot() {
     localStorage.setItem(k, remote); changed = true;
   });
   settingsApplyPending = false;
+  settingsKeys.forEach(k => { const r = Object.prototype.hasOwnProperty.call(remoteMap, k) ? remoteMap[k] : undefined; if (r !== undefined && localStorage.getItem(k) === r) fbSettingsSeen[k] = r; });   // r664
   if (changed) {
     // Refresh every in-memory variable that caches one of these settings, so the running app
     // actually picks up whatever just changed remotely (everything else above reads localStorage
@@ -42140,7 +42147,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '08Dec-r662-USERSGATE';
+const APP_BUILD_LABEL = '08Dec-r664-SETTINGSGUARD';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
