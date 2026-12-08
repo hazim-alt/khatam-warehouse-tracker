@@ -12524,11 +12524,22 @@ document.getElementById('firstRunSubmitBtn').addEventListener('click', () => {
   const password = document.getElementById('firstRunPasswordInput').value.trim();
   const errNote = document.getElementById('firstRunErrorNote');
   if (!username || !password) { errNote.textContent = 'Please fill in both fields.'; return; }
-  saveAppUsers([{ id: genUserId(), username, password, isAdmin: true, permissions: {} }]);
-  localStorage.setItem(CURRENT_LOGIN_KEY, username);
-  errNote.textContent = '';
-  document.getElementById('firstRunSetupOverlay').classList.add('hidden');
-  applyUserPermissions(getCurrentUser());
+  const finish = () => {
+    saveAppUsers([{ id: genUserId(), username, password, isAdmin: true, permissions: {} }]);
+    localStorage.setItem(CURRENT_LOGIN_KEY, username);
+    errNote.textContent = '';
+    document.getElementById('firstRunSetupOverlay').classList.add('hidden');
+    applyUserPermissions(getCurrentUser());
+  };
+  // r660: if the server already holds accounts, this device only has not synced them yet - creating a first admin here would replace every account on the server.
+  errNote.textContent = 'Checking the server...';
+  let check;
+  try { check = (typeof fbDb !== 'undefined' && fbDb) ? fbDb.ref('Users').limitToFirst(1).once('value').then(sn => sn.exists()) : Promise.resolve(null); } catch (e) { check = Promise.resolve(null); }
+  Promise.race([check, new Promise(r => setTimeout(() => r('timeout'), 8000))]).then(res => {
+    if (res === true) { errNote.textContent = 'Accounts already exist on the server. Refresh this page (Ctrl+Shift+R) and wait a few seconds, then log in. No new admin was created.'; return; }
+    if (res === 'timeout' || res === null) { errNote.textContent = 'Cannot reach the server to check for existing accounts. Connect to the internet, refresh, and try again.'; return; }
+    finish();
+  }).catch(() => { errNote.textContent = 'Cannot reach the server to check for existing accounts. Connect to the internet, refresh, and try again.'; });
 });
 document.getElementById('firstRunPasswordInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') document.getElementById('firstRunSubmitBtn').click();
@@ -13740,6 +13751,7 @@ const FB_KEEP_LOCAL_TABLES = new Set(['STO_Records', 'DO_Records', 'Fleet_Trips'
 // r632: Raw Material pick / stock records get the same 'baseline' protection (unsent local edits survive an incoming snapshot; a device whose record is unchanged never pushes a stale copy),
 // but NOT the read-first gate, the typing hold or the HTTPS poll (those stay exclusive to the workflow tables).
 const FB_BASELINE_TABLES = new Set([...FB_KEEP_LOCAL_TABLES, ...FB_RM_GUARD_TABLES]);
+FB_BASELINE_TABLES.add('Users');   // r660: account edits survive an incoming server snapshot, and an unchanged (stale) local account is never pushed over a newer server copy
 const fbBaseline = {};
 function fbBaselineFrom(arr) { const m = {}; arr.forEach(r => { m[fbSafeKey(syncKeyOf(r))] = stableStringify(r); }); return m; }
 // ===== HOTFIX HF1 (Nov 4, 2026): STO status roll-back =====
@@ -14085,7 +14097,7 @@ function pushCollectionDiff(def, opts) {
     if (def.table !== 'Garment_Orders' && fbIdentityStillLocal(prev[k], nowKeyed)) return;
     // r618: STO / DO / Trip records are NEVER deleted from the server unless a person on THIS device just did something (click / key / drag, incl. confirm dialogs).
     // A background "missing locally" diff (stale cache, wrong build, reset storage) is dropped and this device re-adopts the server copy.
-    if (FB_FIELD_LEVEL_TABLES.has(def.table) && !(Date.now() - fbUserEventAt < 4000)) { blockedDel.push(k); nowKeyed[k] = prev[k]; return; }
+    if ((FB_FIELD_LEVEL_TABLES.has(def.table) || def.table === 'Users') && !(Date.now() - fbUserEventAt < 4000)) { blockedDel.push(k); nowKeyed[k] = prev[k]; return; }
     if (def.table === 'Fleet_Trips' && !(globalThis.__fleetIntentDel && globalThis.__fleetIntentDel.has(k))) { blockedDel.push(k); nowKeyed[k] = prev[k]; return; }   // r648 (no bulk window for trips) / r647: a trip is deleted on the server ONLY if a person pressed Delete Trip for that exact trip on this device
     updateObj[k] = null; changed = true;
     deletedNow.push({ k, rec: prev[k], intent: def.table === 'STO_Records' && fbStoIntent(k) });
@@ -14103,7 +14115,7 @@ function pushCollectionDiff(def, opts) {
   // Anything else (a stale / wrong device wiping a whole upload batch) is dropped and the server copy is re-adopted.
   // r651: STOs the person pressed Delete on (any number, even if the push ran later and several piled up) are NOT part of this 'unexplained mass delete' guard - before, 7-11 deleted STOs were blocked together and ALL came back.
   const unintentDel = deletedNow.filter(d => !d.intent);
-  if (FB_FIELD_LEVEL_TABLES.has(def.table) && unintentDel.length >= 3 && !((globalThis.__fbBulkDeleteOkUntil || 0) > Date.now())) {
+  if ((FB_FIELD_LEVEL_TABLES.has(def.table) || def.table === 'Users') && unintentDel.length >= 3 && !((globalThis.__fbBulkDeleteOkUntil || 0) > Date.now())) {
     unintentDel.forEach(d => { delete updateObj[d.k]; nowKeyed[d.k] = prev[d.k]; blockedDel.push(d.k); });
     for (let i = deletedNow.length - 1; i >= 0; i--) if (!deletedNow[i].intent) deletedNow.splice(i, 1);
     changed = Object.keys(updateObj).length > 0;
@@ -14285,7 +14297,7 @@ function applyServerSnapshot(table) {
         if (base && base[k] !== undefined && stableStringify(lr) !== base[k]) {   // changed here since the last sync -> keep this device's version
           const i = remoteIdx.get(k);
           // HOTFIX HF1: keep this device's pending edits ON TOP OF the newer server copy (field by field), not the whole stale local record.
-          const merged = (FB_FIELD_LEVEL_TABLES.has(table) || FB_RM_GUARD_TABLES.has(table) || fbTempTracked.has(table)) ? fbOverlayLocalOntoServer(remoteArr[i], lr, JSON.parse(base[k]), fbRevalNeeded ? { table, key: k } : null) : lr;
+          const merged = (FB_FIELD_LEVEL_TABLES.has(table) || FB_RM_GUARD_TABLES.has(table) || fbTempTracked.has(table) || table === 'Users') ? fbOverlayLocalOntoServer(remoteArr[i], lr, JSON.parse(base[k]), fbRevalNeeded ? { table, key: k } : null) : lr;
           if (stableStringify(remoteArr[i]) !== stableStringify(merged)) { out[i] = merged; keptLocal = true; }
         }
       });
@@ -42126,7 +42138,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '07Dec-r659-SUMMARYRECEIVE';
+const APP_BUILD_LABEL = '08Dec-r660-USERSGUARD';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
