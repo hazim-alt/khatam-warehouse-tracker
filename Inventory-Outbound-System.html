@@ -14458,6 +14458,7 @@ function applySettingsSnapshot() {
   const remoteMap = fbLastServerSnapshot[FB_SETTINGS_TABLE] || {};
   const settingsKeys = syncSettingsKeys();
   let changed = false;
+  const setSafe = (kk, vv) => { try { localStorage.setItem(kk, vv); return true; } catch (e) { try { console.warn('[settings] skipped (browser storage full):', kk); } catch (e2) {} return false; } };   // r666
   settingsKeys.forEach(k => {
     const remote = Object.prototype.hasOwnProperty.call(remoteMap, k) ? remoteMap[k] : undefined;
     const local = localStorage.getItem(k);
@@ -14476,16 +14477,16 @@ function applySettingsSnapshot() {
       try { localObj = JSON.parse(local); } catch (e) {}
       const mergedObj = mergeSlaBoutiqueData(localObj, remoteObj);
       const mergedStr = JSON.stringify(mergedObj);
-      if (mergedStr !== local) { localStorage.setItem(k, mergedStr); changed = true; }
+      if (mergedStr !== local) { if (setSafe(k, mergedStr)) changed = true; }
       return;
     }
     if (k === CARTON_COUNTER_KEY) {
       const mergedStr = mergeCartonCounterStrings(local, remote);
-      if (mergedStr !== local) { localStorage.setItem(k, mergedStr); changed = true; }
+      if (mergedStr !== local) { if (setSafe(k, mergedStr)) changed = true; }
       if (mergedStr !== remote) setTimeout(() => { try { pushSettingsDiff(); } catch (e) {} }, 0); // our newer value still has to reach the cloud
       return;
     }
-    localStorage.setItem(k, remote); changed = true;
+    if (setSafe(k, remote)) changed = true;
   });
   settingsApplyPending = false;
   settingsKeys.forEach(k => { const r = Object.prototype.hasOwnProperty.call(remoteMap, k) ? remoteMap[k] : undefined; if (r !== undefined && localStorage.getItem(k) === r) fbSettingsSeen[k] = r; });   // r664
@@ -42169,7 +42170,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '16Dec-r665-STORAGEFREE';
+const APP_BUILD_LABEL = '16Dec-r666-SETTINGSQUOTA';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
