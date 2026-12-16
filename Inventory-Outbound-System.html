@@ -29698,7 +29698,7 @@ async function initialCloudSync() {
         // the local value (even if the server disagrees) and let pushSettingsDiff() below push it —
         // this computer's copy isn't just silently discarded on its first-ever connection.
         if (localStorage.getItem(k) === null && Object.prototype.hasOwnProperty.call(settingsRemote, k)) {
-          localStorage.setItem(k, settingsRemote[k]);
+          try { localStorage.setItem(k, settingsRemote[k]); } catch (e) { try { console.warn('[settings] skipped (browser storage full):', k); } catch (e2) {} }   // r667
           return;
         }
         // SLA (Boutique list) is the one settings key that legitimately grows independently on
@@ -29709,11 +29709,11 @@ async function initialCloudSync() {
           let remoteObj = null, localObj = null;
           try { remoteObj = JSON.parse(settingsRemote[k]); } catch (e) {}
           try { localObj = JSON.parse(localStorage.getItem(k)); } catch (e) {}
-          localStorage.setItem(k, JSON.stringify(mergeSlaBoutiqueData(localObj, remoteObj)));
+          try { localStorage.setItem(k, JSON.stringify(mergeSlaBoutiqueData(localObj, remoteObj))); } catch (e) {}   // r667
         }
       });
       pushSettingsDiff();
-      localStorage.setItem(settingsEverMergedKey, '1');
+      try { localStorage.setItem(settingsEverMergedKey, '1'); } catch (e) {}   // r667
     } else {
       applySettingsSnapshot();
       pushSettingsDiff();
@@ -42170,7 +42170,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '16Dec-r666-SETTINGSQUOTA';
+const APP_BUILD_LABEL = '16Dec-r667-FIRSTSYNCQUOTA';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
