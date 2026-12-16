@@ -6848,6 +6848,28 @@ tr.bqr-new td { background:rgba(224,69,58,0.10); }
 </div>
 
 <script>
+/* r665: storage-full protection. A full browser (5 MB) used to make saves fail. Now, on a quota error, only
+   caches that reload by themselves from the server / Google Sheet are freed (GOT lines cache), then the save is retried once.
+   Real data (STO, DO, users, settings, GOT status) is never removed. If it is still full, the original error is thrown exactly as before. */
+(function () {
+  try {
+    var REGEN = ['sto_got_lines_cache_v1'];
+    var orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      try { return orig.call(this, k, v); }
+      catch (e) {
+        if (this === window.localStorage && e && (e.name === 'QuotaExceededError' || e.code === 22 || /quota/i.test(String(e.message || '')))) {
+          var freed = false;
+          for (var i = 0; i < REGEN.length; i++) { try { if (k !== REGEN[i] && window.localStorage.getItem(REGEN[i]) !== null) { window.localStorage.removeItem(REGEN[i]); freed = true; } } catch (e2) {} }
+          if (freed) { try { return orig.call(this, k, v); } catch (e3) { throw e3; } }
+        }
+        throw e;
+      }
+    };
+    // The GOT lines cache is only a convenience copy (2+ MB on some devices): drop it once at startup if it is oversized.
+    try { var c = window.localStorage.getItem('sto_got_lines_cache_v1'); if (c && c.length > 400000) window.localStorage.removeItem('sto_got_lines_cache_v1'); } catch (e4) {}
+  } catch (e) {}
+})();
 // Dark theme: Chart.js defaults to dark-gray text/gridlines which are unreadable on a dark
 // background, so override the global defaults once, before any chart is created.
 if (typeof Chart !== 'undefined' && Chart.defaults) {
@@ -20192,7 +20214,7 @@ async function gotLoad() {
     try { const pr = gotParseRows(await gotFetchRows(url)); recvSrcs.push(label + ': ' + pr.recvSrc); pr.forEach(l => { l.source = label; all.push(l); }); }
     catch (e) { errs.push(label + ': ' + e.message); }
   }
-  if (all.length) { gotLines = all; gotLoaded = true; try { localStorage.setItem(GOT_LINES_CACHE_KEY, JSON.stringify({ ts: Date.now(), lines: all })); } catch (e) {} }
+  if (all.length) { gotLines = all; gotLoaded = true; try { const _j = JSON.stringify({ ts: Date.now(), lines: all }); if (_j.length <= 400000) localStorage.setItem(GOT_LINES_CACHE_KEY, _j); else localStorage.removeItem(GOT_LINES_CACHE_KEY); } catch (e) {} }
   st.textContent = (all.length ? `Loaded ${all.length} SKU line(s) at ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}. Qty Received from → ${recvSrcs.join('; ')}. ` : '') + errs.join(' | ');
   st.style.color = errs.length ? '#e0685c' : '#7cc47c';
   renderGot();
@@ -42147,7 +42169,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '08Dec-r664-SETTINGSGUARD';
+const APP_BUILD_LABEL = '16Dec-r665-STORAGEFREE';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
