@@ -16,6 +16,92 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KHATAM">
 <link rel="apple-touch-icon" href="./Khatam_Icon_192x192.png">
+<script id="lzlib">var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});</script>
+<script id="lsshim">
+/* r678 STORAGE COMPRESSION SHIM (transparent). Large localStorage values are kept LZ-compressed so the ~5M-character browser limit is not hit.
+   - Same API (getItem/setItem/removeItem/clear), same values seen by the app. Values < BIG chars are never touched.
+   - setItem(big): plain write first (durable, fast); compression runs later in a Web Worker (no UI freeze) and replaces the stored copy.
+     If the plain write would exceed the quota, the value is compressed synchronously and written compressed. If even that does not fit, the original error is thrown (unchanged behaviour).
+   - Existing plain big keys are migrated in the background ~6 s after load. Every compressed copy is verified (round trip) before it replaces the plain one.
+   - Nothing is synced or sent anywhere; Firebase paths/fields unchanged. */
+(function () {
+  try {
+    if (window.__lsShim || typeof Storage === 'undefined' || typeof LZString === 'undefined') return;
+    var ls = window.localStorage; if (!ls) return;
+    var P = Storage.prototype, nGet = P.getItem, nSet = P.setItem, nRem = P.removeItem, nClear = P.clear;
+    var MARK = '\u0001LZ1:', BIG = 50000, LZ = LZString;
+    var cache = {};            // key -> { raw, plain }  (raw = exactly what is in storage, plain = what the app sees)
+    var ver = {};              // key -> change counter (stale compress results are dropped)
+    var timers = {}, queue = [], busy = false, worker = null, workerBad = false;
+    var stats = window.__lsShimStats = { compressedKeys: 0, syncCompress: 0, workerJobs: 0, fallbackJobs: 0, errors: 0, lastError: '' };
+    function isLs(self) { return self === ls; }
+    function bad(e) { stats.errors++; stats.lastError = String(e && e.message || e).slice(0, 200); }
+    function rawOf(k) { return nGet.call(ls, k); }
+    window.__lsRaw = function (k) { try { return rawOf(k); } catch (e) { return null; } };
+    P.getItem = function (k) {
+      if (!isLs(this)) return nGet.call(this, k);
+      var raw = nGet.call(this, k);
+      if (raw === null || raw.charAt(0) !== '\u0001' || raw.indexOf(MARK) !== 0) return raw;
+      var c = cache[k]; if (c && c.raw === raw) return c.plain;
+      var plain = null; try { plain = LZ.decompressFromUTF16(raw.slice(MARK.length)); } catch (e) { bad(e); }
+      if (plain === null || plain === undefined) { bad('cannot decompress ' + k); return null; }
+      cache[k] = { raw: raw, plain: plain }; return plain;
+    };
+    P.setItem = function (k, v) {
+      if (!isLs(this)) return nSet.call(this, k, v);
+      v = String(v); ver[k] = (ver[k] || 0) + 1;
+      if (v.length < BIG) { delete cache[k]; return nSet.call(this, k, v); }
+      var c = cache[k];
+      if (c && c.plain === v && rawOf(k) === c.raw) return;          // identical value already stored: nothing to do
+      try { nSet.call(this, k, v); cache[k] = { raw: v, plain: v }; schedule(k); return; }
+      catch (err) {                                                   // quota: compress now (rare slow path)
+        var comp; try { comp = MARK + LZ.compressToUTF16(v); stats.syncCompress++; } catch (e2) { bad(e2); throw err; }
+        try { nSet.call(this, k, comp); cache[k] = { raw: comp, plain: v }; stats.compressedKeys++; return; } catch (err2) { throw err; }
+      }
+    };
+    P.removeItem = function (k) { if (isLs(this)) { delete cache[k]; ver[k] = (ver[k] || 0) + 1; } return nRem.call(this, k); };
+    P.clear = function () { if (isLs(this)) { cache = {}; for (var k in ver) ver[k]++; } return nClear.call(this); };
+    function schedule(k, delay) { clearTimeout(timers[k]); timers[k] = setTimeout(function () { enqueue(k); }, delay == null ? 4000 : delay); }
+    function enqueue(k) { var raw = rawOf(k); if (raw === null || raw.length < BIG || raw.indexOf(MARK) === 0) return; queue.push({ k: k, v: ver[k] || 0, plain: raw }); pump(); }
+    function getWorker() {
+      if (worker || workerBad) return worker;
+      try {
+        var src = document.getElementById('lzlib').textContent + ';self.onmessage=function(e){var d=e.data;try{var c=LZString.compressToUTF16(d.plain);var ok=LZString.decompressFromUTF16(c)===d.plain;self.postMessage({id:d.id,c:ok?c:null});}catch(x){self.postMessage({id:d.id,c:null});}};';
+        worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'application/javascript' })));
+      } catch (e) { workerBad = true; bad(e); worker = null; }
+      return worker;
+    }
+    var jobId = 0;
+    function finish(job, c) {
+      busy = false;
+      try {
+        if (c && (ver[job.k] || 0) === job.v && rawOf(job.k) === job.plain) {
+          var comp = MARK + c;
+          if (comp.length < job.plain.length) { nSet.call(ls, job.k, comp); cache[job.k] = { raw: comp, plain: job.plain }; stats.compressedKeys++; }
+        }
+      } catch (e) { bad(e); }
+      setTimeout(pump, 50);
+    }
+    function pump() {
+      if (busy || !queue.length) return; var job = queue.shift(); busy = true;
+      var w = getWorker();
+      if (w) {
+        var id = ++jobId, done = false; stats.workerJobs++;
+        var to = setTimeout(function () { if (!done) { done = true; w.onmessage = null; finish(job, null); } }, 60000);
+        w.onmessage = function (e) { if (done || !e.data || e.data.id !== id) return; done = true; clearTimeout(to); finish(job, e.data.c); };
+        w.onerror = function () { workerBad = true; if (!done) { done = true; clearTimeout(to); finish(job, null); } };
+        try { w.postMessage({ id: id, plain: job.plain }); } catch (e) { done = true; clearTimeout(to); workerBad = true; finish(job, null); }
+      } else {                                                         // no Worker: compress on the main thread in a timer
+        stats.fallbackJobs++;
+        setTimeout(function () { var c = null; try { c = LZ.compressToUTF16(job.plain); if (LZ.decompressFromUTF16(c) !== job.plain) c = null; } catch (e) { bad(e); } finish(job, c); }, 0);
+      }
+    }
+    // migrate existing plain big keys
+    setTimeout(function () { try { for (var i = 0; i < ls.length; i++) { var k = ls.key(i), raw = nGet.call(ls, k); if (raw && raw.length >= BIG && raw.indexOf(MARK) !== 0) { ver[k] = ver[k] || 0; queue.push({ k: k, v: ver[k], plain: raw }); } } pump(); } catch (e) { bad(e); } }, 6000);
+    window.__lsShim = true;
+  } catch (e) { try { console.error('r678 storage shim not active', e); } catch (_) {} }
+})();
+</script>
 <script>
   // The "minimal passthrough" service worker previously registered here (sw.js — installed only
   // so Chrome/Android would treat this page as a real installable app) turned out to intermittently
@@ -7694,7 +7780,7 @@ function openStorageUsage() {
   const rows = [];
   let total = 0;
   for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i), len = ((localStorage.getItem(k) || '').length + k.length) * 2;
+    const k = localStorage.key(i), len = (((window.__lsRaw ? window.__lsRaw(k) : localStorage.getItem(k)) || '').length + k.length) * 2;
     total += len; rows.push({ k, len });
   }
   rows.sort((a, b) => b.len - a.len);
@@ -7702,7 +7788,7 @@ function openStorageUsage() {
   let box = document.getElementById('storageUsageBox');
   if (!box) { box = document.createElement('div'); box.id = 'storageUsageBox'; box.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;'; document.body.appendChild(box); }
   box.innerHTML = '<div style="background:#1e1a17;color:#eee;border-radius:10px;padding:18px;max-width:640px;width:92%;max-height:80vh;overflow:auto;font-size:13px;">'
-    + '<div style="font-weight:700;font-size:15px;margin-bottom:6px;">Storage Usage - ' + mb(total) + ' used (limit is about 5 MB)</div>'
+    + '<div style="font-weight:700;font-size:15px;margin-bottom:6px;">Storage Usage - ' + mb(total) + ' used (browser limit is about 10 MB in this measure; big tables are stored compressed)</div>'
     + '<table style="width:100%;border-collapse:collapse;">' + rows.slice(0, 15).map(r => '<tr style="border-top:1px solid #333;"><td style="padding:4px 6px;word-break:break-all;">' + escapeHtml(r.k) + '</td><td style="padding:4px 6px;white-space:nowrap;">' + mb(r.len) + '</td><td style="padding:4px 6px;">'
       + (STORAGE_CLEARABLE[r.k] ? '<button type="button" data-clr="' + escapeHtml(r.k) + '">Clear</button> <span style="opacity:.7">' + escapeHtml(STORAGE_CLEARABLE[r.k]) + '</span>' : '<span style="opacity:.5">protected</span>') + '</td></tr>').join('') + '</table>'
     + '<div style="margin-top:10px;text-align:right;"><button type="button" id="storageUsageClose">Close</button></div></div>';
@@ -13011,7 +13097,7 @@ function fbConnectionNote() {
     return { full: 'Cannot reach Firebase to check the system version' + (fbVersionError ? ' (' + fbVersionError + ')' : ' (no response)') + '. Check the internet / Wi-Fi and any ad-blocker or firewall. Changes are NOT being saved until this is resolved; the system keeps retrying.', short: 'No connection ⚠' };
   }
   if (fbRevalNeeded && fbConnected === true && fbEverConnected) return { full: 'Reconnected: checking the changes made on this device while offline against the latest server data. Nothing is sent until that check is done.', short: 'Validating…' };
-  if (fbConnected === false && fbDisconnectedAt && Date.now() - fbDisconnectedAt > 8000 && Date.now() - fbRestPollOkAt < 45000) return { full: 'Realtime connection is down; data is being read over HTTPS every ~20 s. Changes you make are kept on this device (nothing is sent) and are checked against the server and sent when the realtime connection returns.', short: 'Limited (HTTPS) ⚠' };
+  if (fbConnected === false && fbDisconnectedAt && Date.now() - fbDisconnectedAt > 8000 && Date.now() - fbRestPollOkAt < fbRestPollIv + 25000) return { full: 'Realtime connection is down; data is being read over HTTPS every 20-60 s. Changes you make are kept on this device (nothing is sent) and are checked against the server and sent when the realtime connection returns.', short: 'Limited (HTTPS) ⚠' };
   if (fbConnected === false && fbDisconnectedAt && Date.now() - fbDisconnectedAt > 8000) return { full: 'Offline: no connection to Firebase. Changes stay on this device (nothing is sent) and are checked against the latest server data and sent automatically when the connection returns.', short: 'Offline ⚠' };
   return null;
 }
@@ -13031,22 +13117,47 @@ function fbVerifyViaRest() {
 // SAFETY NET for networks where the realtime (WebSocket) channel is slow or blocked: while the SDK is not connected, the workflow tables (STO / DO / Trip / Inbound)
 // are fetched over plain HTTPS every ~20 s and applied exactly like a realtime snapshot (same merge rules: this device's unsent edits are kept on top, nothing stale is
 // pushed back). An empty / failed response is never adopted. Not used while the realtime connection is healthy.
+function fbMaybeKickReconnect() {
+  try {
+    if (fbConnected === true) { if (fbReconnectedAt && Date.now() - fbReconnectedAt > 60000) globalThis.__fbKickN = 0; return false; }   // healthy for a minute: the ladder starts again
+    if (fbConnected !== false || !fbDisconnectedAt || fbNavOffline()) return false;       // unknown state, or the browser itself is offline: nothing to re-open
+    if (typeof document !== 'undefined' && document && document.hidden) return false;    // a hidden tab is not worth reconnecting
+    if (Date.now() - fbDisconnectedAt <= 20000) return false;                            // the SDK is still recovering by itself
+    const n = globalThis.__fbKickN || 0;
+    if (Date.now() - (globalThis.__fbKickAt || 0) <= FB_KICK_STEPS[Math.min(n, FB_KICK_STEPS.length - 1)]) return false;
+    globalThis.__fbKickAt = Date.now(); globalThis.__fbKickN = n + 1; fbReadStats.kicks++;
+    try { fbDb.goOffline(); setTimeout(() => { try { fbDb.goOnline(); } catch (e) {} }, 1500); } catch (e) { console.warn('reconnect', e); }
+    return true;
+  } catch (e) { return false; }
+}
 let fbRestPollBusy = false, fbRestPollAt = 0;
+function fbHashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return h + ':' + str.length; }
 function fbRestPollTables() {
   if (fbRestPollBusy || fbConnected === true || !fbReadsAllowed() || typeof fetch !== 'function' || typeof firebaseConfig === 'undefined') return;
-  fbRestPollBusy = true; fbRestPollAt = Date.now();
+  // r668: no download while the browser itself is offline or the tab is hidden; none for a short blip (the SDK reconnects by itself); and the interval grows 20 s -> 40 -> 60 s while nothing changes
+  // (reset to 20 s when something changed or the realtime connection returns), 5 minutes at most after failures.
+  if (fbNavOffline()) return;
+  if (typeof document !== 'undefined' && document && document.hidden) return;
+  if (fbEverConnected && fbDisconnectedAt && Date.now() - fbDisconnectedAt < 15000) return;
+  if (Date.now() - fbRestPollAt < fbRestPollIv) return;
+  fbRestPollBusy = true; fbRestPollAt = Date.now(); fbReadStats.polls++;
   const base = String(firebaseConfig.databaseURL).replace(/\/$/, '');
   Promise.all(Array.from(FB_KEEP_LOCAL_TABLES).map(t => fetch(base + '/' + t + '.json?_=' + Date.now(), { cache: 'no-store' })
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return fbDiagJson(r, t); })   // r674: counts the downloaded bytes
     .then(v => ({ t, v }))))
-    .then(list => list.forEach(({ t, v }) => {
-      if (!v || typeof v !== 'object') return;   // null / error body: never adopted
-      if (fbConnected === true) return;           // the realtime channel came back meanwhile: it takes over
-      fbLastServerEventAt = Date.now(); fbRestPollOkAt = Date.now();
-      fbLastServerSnapshot[t] = FB_PROTECTED_TABLES.has(t) ? fbStripRvMap(v) : v;
-      applyServerSnapshot(t);
-    }))
-    .catch(e => { fbVersionError = fbVersionError || ((e && e.message) || ''); })
+    .then(list => {
+      let changed = false;
+      list.forEach(({ t, v }) => {
+        if (!v || typeof v !== 'object') return;   // null / error body: never adopted
+        if (fbConnected === true) return;           // the realtime channel came back meanwhile: it takes over
+        fbLastServerEventAt = Date.now(); fbRestPollOkAt = Date.now();
+        const h = fbHashStr(JSON.stringify(v)); if (fbRestPollSig[t] !== h) { fbRestPollSig[t] = h; changed = true; }
+        fbLastServerSnapshot[t] = FB_PROTECTED_TABLES.has(t) ? fbStripRvMap(v) : v;
+        applyServerSnapshot(t);
+      });
+      if (changed) fbRestPollIv = 20000; else { fbReadStats.pollsUnchanged++; fbRestPollIv = Math.min(fbRestPollIv * 2, 60000); }
+    })
+    .catch(e => { fbVersionError = fbVersionError || ((e && e.message) || ''); fbRestPollIv = Math.min(fbRestPollIv * 2, 300000); })
     .then(() => { fbRestPollBusy = false; });
 }
 let fbVersionListening = false;
@@ -13072,12 +13183,9 @@ setTimeout(() => {   // retry timer is installed FIRST so nothing below can leav
       if (fbVersionState === 'unknown') fbVerifyVersion();
       if (fbVersionState === 'outdated') fbShowUpdateOverlay();   // watchdog: the block cannot be removed by leaving the tab open
       if (fbVersionState === 'unknown' || fbConnected === false) { try { renderCloudSyncStatus(); } catch (e) {} }   // keeps the message/timer current
-      if (fbConnected !== true && Date.now() - fbVersionStartedAt > 10000 && Date.now() - fbRestPollAt > 20000) fbRestPollTables();   // realtime channel not connected: HTTPS fallback
-      // r625: a realtime connection that stays down (stuck socket on a long-open tab) is re-opened: goOffline -> goOnline (same SDK, same data, nothing is written or cleared).
-      if (fbConnected === false && fbDisconnectedAt && Date.now() - fbDisconnectedAt > 20000 && Date.now() - (globalThis.__fbKickAt || 0) > 45000) {
-        globalThis.__fbKickAt = Date.now();
-        try { fbDb.goOffline(); setTimeout(() => { try { fbDb.goOnline(); } catch (e) {} }, 1500); } catch (e) { console.warn('reconnect', e); }
-      }
+      if (fbConnected !== true && Date.now() - fbVersionStartedAt > 10000) fbRestPollTables();   // realtime channel not connected: HTTPS fallback (r668: the function itself applies the interval, back-off and hidden-tab rules)
+      // r625 / r668: a realtime connection that stays down (stuck socket on a long-open tab) is re-opened: goOffline -> goOnline (same SDK, same data, nothing is written or cleared) - at most once per 45 s, then 2, 5 and 10 minutes apart.
+      fbMaybeKickReconnect();
     } catch (e) { console.warn('version watchdog', e); }
   }, 3000);
   try { fbVerifyVersion(); } catch (e) { console.warn('version check', e); }
@@ -13267,7 +13375,8 @@ function fbAttachOnValue(label, path, onValue, onError, opts) {
   if (e && e.cb) { try { (e.query || fbDb.ref(e.path)).off('value', e.cb); } catch (x) {} }
   e = fbListeners[label] = { gen: ((e && e.gen) || 0) + 1, live: true, path, query: opts.query || null, attachedAt: Date.now(), gotSnap: false, cb: null };
   const gen = e.gen;
-  e.cb = snap => { if (fbListeners[label] !== e || e.gen !== gen) return; e.gotSnap = true; onValue(snap); };
+  try { fbDiagListen(label).attach++; } catch (x) {}   // r674 counter
+  e.cb = snap => { if (fbListeners[label] !== e || e.gen !== gen) return; e.gotSnap = true; try { fbDiagSnap(label, snap); } catch (x) {} onValue(snap); };
   (opts.query || fbDb.ref(path)).on('value', e.cb, err => { if (fbListeners[label] !== e || e.gen !== gen) return; e.live = false; e.cb = null; try { onError(err); } catch (x) { console.warn(x); } });
   return true;
 }
@@ -13775,6 +13884,33 @@ const FB_KEEP_LOCAL_TABLES = new Set(['STO_Records', 'DO_Records', 'Fleet_Trips'
 const FB_BASELINE_TABLES = new Set([...FB_KEEP_LOCAL_TABLES, ...FB_RM_GUARD_TABLES]);
 FB_BASELINE_TABLES.add('Users');   // r660: account edits survive an incoming server snapshot, and an unchanged (stale) local account is never pushed over a newer server copy
 const fbBaseline = {};
+// ===== r675 DATA INTEGRITY =====
+// Every synced table now keeps a BASELINE (the copy the server last confirmed). A record that differs from its baseline is an UNSENT local edit: an incoming snapshot is merged underneath it (field by field) instead of replacing it,
+// the push writes only the changed fields (never the whole, possibly stale record) and the baseline moves only after Firebase CONFIRMS the write. Before r675 only STO / DO / Trips / Inbound / Raw Material / Users had this.
+const FB_PERM_TRACKED = new Set(['Fleet_Drivers', 'Garment_Orders', 'Garment_Receive_Logs', 'GarmentTest_State', 'Packing_Stations', 'Receive_Stations', 'Pickers', 'Staff_Roster', 'Rollcages', 'Accessories_Receipts', 'PriceTag_Stickers', 'PriceTag_Printers', 'PriceTag_DOs', 'RequestStock', 'ProductionDecisions', 'ProductionRmDecisions']);
+FB_PERM_TRACKED.forEach(t => FB_BASELINE_TABLES.add(t));
+const FB_FIELDWRITE_TABLES = new Set([...FB_PERM_TRACKED, 'Inbound_STO']);   // existing records of these tables are written field by field (like STO / DO / Trips); no _bv stamp (the Rules do not ask for one on these tables)
+const fbPendingSig = {};
+// r675: unsent edits survive a browser refresh / closed tab: for every record that differs from its baseline, the baseline string it started from is kept in localStorage (small: only pending records). It is removed as soon as the
+// server has confirmed the write (the baseline then equals the record). After a reload the first server snapshot is merged underneath these edits instead of replacing them.
+function fbPendingLoad(table) { try { const o = JSON.parse(localStorage.getItem('sto_fb_pend__' + table) || 'null'); return (o && typeof o === 'object') ? o : null; } catch (e) { return null; } }
+const fbPendingAt = {};
+function fbPendingTrack(def, force) {
+  try {
+    const table = def.table, base = fbBaseline[table];
+    if (!force && fbPendingAt[table] && Date.now() - fbPendingAt[table] < 10000) return;   // CPU: at most every 10 s per table (a hidden / closing page forces it)
+    fbPendingAt[table] = Date.now();
+    if (!base || collectionPushInFlight.has(table) || pendingRemoteApply.has(table)) return;   // before the first server read, or while a push / apply is mid-flight, the stored list is left exactly as it is
+    const out = {}; let n = 0;
+    def.getArray().forEach(r => { if (!r || typeof r !== 'object' || Array.isArray(r)) return; const k = fbSafeKey(syncKeyOf(r)); if (base[k] !== undefined && stableStringify(r) !== base[k]) { out[k] = base[k]; n++; } });
+    const sig = Object.keys(out).sort().map(k => k + ':' + fbHashStr(out[k])).join('|');
+    if (fbPendingSig[table] !== undefined && sig === fbPendingSig[table]) return;   // first call after a page load always refreshes the stored list (a stale list from before the reload is removed once the edits are confirmed)
+    fbPendingSig[table] = sig;
+    if (n) localStorage.setItem('sto_fb_pend__' + table, JSON.stringify(out)); else localStorage.removeItem('sto_fb_pend__' + table);
+    try { fbReadStats.pendingSaves = (fbReadStats.pendingSaves || 0) + 1; } catch (e) {}
+  } catch (e) {}
+}
+try { const fbPendingFlush = () => { try { SYNC_COLLECTIONS.forEach(d => { if (FB_BASELINE_TABLES.has(d.table)) fbPendingTrack(d, true); }); } catch (e) {} }; document.addEventListener('visibilitychange', () => { if (document.hidden) fbPendingFlush(); }); window.addEventListener('pagehide', fbPendingFlush); } catch (e) {}
 function fbBaselineFrom(arr) { const m = {}; arr.forEach(r => { m[fbSafeKey(syncKeyOf(r))] = stableStringify(r); }); return m; }
 // ===== HOTFIX HF1 (Nov 4, 2026): STO status roll-back =====
 // Root cause: a record was always pushed as a WHOLE object, so a device holding an older copy (or a stale tab) that changed one field (picker, rollcage...) also pushed its old
@@ -13790,9 +13926,51 @@ function fbChangedFields(local, base) {
   keys.forEach(f => { if (FB_META_FIELDS.has(f)) return; if (stableStringify(local ? local[f] : undefined) !== stableStringify(base ? base[f] : undefined)) out.push(f); });
   return out;
 }
-function fbOverlayLocalOntoServer(serverRec, localRec, baseRec, ctx) {
+// r675: Garment batches keep their SKU lines in ONE array (skus). Two devices receiving / putting away DIFFERENT lines of the same batch used to overwrite each other's whole array. Lines are matched by their sku and merged 3-way
+// (base = what this device last confirmed): a line only one side changed takes that side's change, a line both changed keeps the server value for fields only the server changed and this device's value for fields it changed itself.
+// Returns null when the arrays are not cleanly keyed by sku (the caller then falls back to the whole local value, as before).
+// r675: when the three SKU arrays have the same shape (same length, same sku at every index), only the fields this device changed are written, each at its own path (Garment_Orders/<batch>/skus/<index>/<field>):
+// two devices changing different SKU lines (or different fields of one line) then both land on the server. Any other shape (a line added / removed) writes the whole array as before.
+function fbSkuSubWrites(local, base, server) {
+  try {
+    if (![local, base, server].every(Array.isArray) || local.length !== base.length || base.length !== server.length) return null;
+    const out = {};
+    for (let i = 0; i < local.length; i++) {
+      const l = local[i], b = base[i], s = server[i];
+      if (![l, b, s].every(x => x && typeof x === 'object' && !Array.isArray(x)) || String(l.sku) !== String(b.sku) || String(b.sku) !== String(s.sku)) return null;
+      fbChangedFields(l, b).forEach(f => { if (stableStringify(l[f]) !== stableStringify(s[f])) out[i + '/' + f] = (l[f] === undefined ? null : l[f]); });
+    }
+    return out;
+  } catch (e) { return null; }
+}
+function fbMergeSkus(serverArr, localArr, baseArr) {
+  try {
+    const arrs = [serverArr, localArr, baseArr];
+    if (!arrs.every(a => Array.isArray(a) && a.every(x => x && typeof x === 'object' && !Array.isArray(x) && x.sku !== undefined && x.sku !== null))) return null;
+    const idx = a => { const m = new Map(); a.forEach(x => m.set(String(x.sku), x)); return m; };
+    const S = idx(serverArr), L = idx(localArr), B = idx(baseArr);
+    if (S.size !== serverArr.length || L.size !== localArr.length || B.size !== baseArr.length) return null;   // duplicate sku keys: not safe to merge
+    const same = (a, b) => stableStringify(a) === stableStringify(b), out = [], done = new Set();
+    const take = k => {
+      const s = S.get(k), l = L.get(k), b = B.get(k);
+      if (s && l) {
+        if (b === undefined) { const m = JSON.parse(JSON.stringify(s)); Object.keys(l).forEach(f => { m[f] = JSON.parse(JSON.stringify(l[f])); }); return m; }   // added on both sides
+        if (same(l, b)) return s;
+        if (same(s, b)) return l;
+        const m = JSON.parse(JSON.stringify(s)); fbChangedFields(l, b).forEach(f => { if (l[f] === undefined) delete m[f]; else m[f] = JSON.parse(JSON.stringify(l[f])); }); return m;
+      }
+      if (l && !s) return (b === undefined || !same(l, b)) ? l : null;   // added here / edited here (kept) ; unchanged here but removed on the server: the removal wins
+      if (s && !l) return (b === undefined || !same(s, b)) ? s : null;   // added on the server / changed on the server (kept) ; removed here and unchanged on the server: the removal wins
+      return null;
+    };
+    serverArr.concat(localArr).forEach(x => { const k = String(x.sku); if (done.has(k)) return; done.add(k); const r = take(k); if (r) out.push(r); });
+    return out;
+  } catch (e) { return null; }
+}
+function fbOverlayLocalOntoServer(serverRec, localRec, baseRec, ctx, table) {
   const rec = JSON.parse(JSON.stringify(serverRec));
   fbChangedFields(localRec, baseRec).forEach(f => {
+    if (table === 'Garment_Orders' && f === 'skus') { const ms = fbMergeSkus(serverRec[f], localRec[f], baseRec[f]); if (ms) { rec[f] = ms; return; } }   // r675
     // r633: during / right after an offline period a field this device changed is applied only if the server still has the value this device last saw; otherwise the server value is kept and the local value is logged.
     if (ctx && stableStringify(serverRec[f]) !== stableStringify(baseRec[f]) && stableStringify(serverRec[f]) !== stableStringify(localRec[f])) { fbLogConflict({ table: ctx.table, key: ctx.key, field: f, local: localRec[f], server: serverRec[f], base: baseRec[f] }); return; }
     if (localRec[f] === undefined) delete rec[f]; else rec[f] = JSON.parse(JSON.stringify(localRec[f]));
@@ -13806,8 +13984,34 @@ function fbOverlayLocalOntoServer(serverRec, localRec, baseRec, ctx) {
 // table is read fresh (HTTPS, never the SDK cache) and merged in with the conflict rule: a field/record this device changed is kept and sent ONLY if the server value is still the one this device last
 // saw; if someone else changed it meanwhile the SERVER value is kept and this device's value is written to the Sync Conflicts list (localStorage, shown in the status bar) - never silently dropped, never replayed;
 // (3) only after that is each table released for sending. 'Sync Now' waits for this. Nothing here touches Firebase configuration, paths or Rules.
-let fbEverConnected = false, fbRevalNeeded = false, fbRevalRunning = null, fbRevalFails = 0, fbRevalRetryAt = 0, fbRevalStartedAt = 0, fbFreshReads = false;
+let fbEverConnected = false, fbRevalNeeded = false, fbRevalRunning = null, fbRevalFails = 0, fbRevalRetryAt = 0, fbRevalStartedAt = 0, fbFreshReads = false, fbReconnectedAt = 0, fbRestPollIv = 20000;
 const fbRevalFetched = {}, fbRevalOk = {}, fbTempTracked = new Set();
+// r668 BANDWIDTH: read counters (type  fbReadStats  in the browser Console to see them) and state of the new reconnect / poll / startup logic
+const fbRevalSkippedT = {}, fbKeepAlive = {}, fbRestPollSig = {}, FB_KICK_STEPS = [45000, 120000, 300000, 600000];
+const fbReadStats = { restFull: {}, skippedClean: 0, revals: 0, polls: 0, pollsUnchanged: 0, kicks: 0, keepAlive: 0 };
+// r674 DIAGNOSTICS (read-only counters, nothing is written to Firebase; type  fbReadReport()  in the browser Console):
+//   restBytes / restBytesByTable = bytes downloaded by this page over HTTPS (reval, Sync Now, fallback poll) - measured from the response text.
+//   listen[label] = { attach, events, bytes } = realtime listener attaches and snapshot events; bytes only when measuring is switched on (Console: localStorage.setItem('fbMeasureBytes','1') then reload),
+//   because it costs CPU to serialise every snapshot. reconnects / drops = realtime connection changes, polls = HTTPS fallback polls, startedAt = page load.
+Object.assign(fbReadStats, { restBytes: 0, restBytesByTable: {}, listen: {}, reconnects: 0, drops: 0, connLog: [], startedAt: Date.now() });
+function fbDiagMeasure() { try { return localStorage.getItem('fbMeasureBytes') === '1'; } catch (e) { return false; } }
+function fbDiagListen(label) { return fbReadStats.listen[label] || (fbReadStats.listen[label] = { attach: 0, events: 0, bytes: 0 }); }
+function fbDiagSnap(label, snap) { const d = fbDiagListen(label); d.events++; if (fbDiagMeasure()) { try { d.bytes += JSON.stringify(snap.val()).length; } catch (e) {} } }
+async function fbDiagJson(r, table) {   // response -> JSON, counting the downloaded bytes
+  if (r && typeof r.text === 'function') { const t = await r.text(); try { fbReadStats.restBytes += t.length; fbReadStats.restBytesByTable[table] = (fbReadStats.restBytesByTable[table] || 0) + t.length; } catch (e) {} return JSON.parse(t); }
+  return r.json();
+}
+function fbReadReport() {
+  const st = fbReadStats, mins = Math.max(1, Math.round((Date.now() - st.startedAt) / 60000));
+  const L = Object.keys(st.listen).map(k => ({ listener: k, attach: st.listen[k].attach, events: st.listen[k].events, KB: Math.round(st.listen[k].bytes / 1024) }));
+  const out = { minutesOpen: mins, restDownloadMB: +(st.restBytes / 1048576).toFixed(2), restByTableKB: Object.keys(st.restBytesByTable).reduce((o, k) => { o[k] = Math.round(st.restBytesByTable[k] / 1024); return o; }, {}),
+    reval: st.revals, revalSkippedClean: st.skippedClean, polls: st.polls, pollsUnchanged: st.pollsUnchanged, kicks: st.kicks, reconnects: st.reconnects, drops: st.drops, syncNowFresh: st.syncNowFresh || 0, syncNowCached: st.syncNowCached || 0, listenerCount: L.length, listenerAttachesTotal: L.reduce((a, x) => a + x.attach, 0), measuringListenerBytes: fbDiagMeasure(), pendingEditsKeptOverSnapshot: st.pendingKept || 0, pendingListSaves: st.pendingSaves || 0 };
+  try { console.log('fbReadReport', out); if (L.length) console.table(L); } catch (e) {}
+  return out;
+}
+function fbDiagSave() { try { const o = JSON.parse(localStorage.getItem('fbReadStatsV1') || '{}'), day = new Date().toISOString().slice(0, 10), d = o[day] || (o[day] = { restBytes: 0, reconnects: 0, drops: 0, polls: 0, revals: 0, syncNowFresh: 0, syncNowCached: 0 }); const st = fbReadStats, p = fbDiagSave.prev || (fbDiagSave.prev = { restBytes: 0, reconnects: 0, drops: 0, polls: 0, revals: 0, syncNowFresh: 0, syncNowCached: 0 });
+  Object.keys(p).forEach(k => { const cur = st[k] || 0; d[k] += cur - p[k]; p[k] = cur; }); Object.keys(o).sort().slice(0, -14).forEach(k => delete o[k]); localStorage.setItem('fbReadStatsV1', JSON.stringify(o)); } catch (e) {} }
+try { document.addEventListener('visibilitychange', () => { if (document.hidden) fbDiagSave(); }); window.addEventListener('pagehide', fbDiagSave); } catch (e) {}
 let fbSettingsOfflineBase = null, fbPostponedOfflineBase = null, fbSettingsKeep = {};
 const fbBespokeBase = {};   // name -> { key: record } as the server had it when the connection dropped (Item Master, SKU Price, Stock Available, Campaign Timeline / Accessories)
 const FB_CONFLICT_KEY = 'fbConflictLogV1';
@@ -13887,7 +14091,7 @@ function fbEnterOffline() {
   if (!fbEverConnected) return;
   const already = fbRevalNeeded;
   fbRevalNeeded = true; fbRevalFails = 0; fbRevalRetryAt = 0;
-  Object.keys(fbRevalFetched).forEach(k => delete fbRevalFetched[k]); Object.keys(fbRevalOk).forEach(k => delete fbRevalOk[k]);
+  Object.keys(fbRevalFetched).forEach(k => delete fbRevalFetched[k]); Object.keys(fbRevalOk).forEach(k => delete fbRevalOk[k]); Object.keys(fbRevalSkippedT).forEach(k => delete fbRevalSkippedT[k]);
   if (already) return;
   try { fbNoteQueuedAtDisconnect(); } catch (e) {}   // r635: T17 visibility
   fbRevalStartedAt = Date.now();
@@ -13902,30 +14106,67 @@ function fbEnterOffline() {
 }
 // Reads one table straight from the server over HTTPS (never the SDK cache - after a reconnect the cache can still hold the pre-offline copy). Falls back to the SDK read only if HTTPS is unavailable.
 async function fbFreshRead(table) {
+  fbReadStats.restFull[table] = (fbReadStats.restFull[table] || 0) + 1;   // r668: counter
   if (typeof fetch === 'function' && typeof firebaseConfig !== 'undefined') {
     try {
       const ctl = (typeof AbortController === 'function') ? new AbortController() : null;
       const timer = setTimeout(() => { try { if (ctl) ctl.abort(); } catch (e) {} }, 15000);
       const r = await fetch(String(firebaseConfig.databaseURL).replace(/\/$/, '') + '/' + table + '.json?_=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
       clearTimeout(timer);
-      if (r.ok) return await r.json();
+      if (r.ok) return await fbDiagJson(r, table);   // r674: counts the downloaded bytes
     } catch (e) { /* fall through to the SDK read */ }
   }
   const snap = await Promise.race([fbDb.ref(table).once('value'), new Promise((_, rej) => setTimeout(() => rej(new Error('no response from the server within 15 seconds')), 15000))]);
   return snap.val();
 }
+// r668: the startup read used to be once('value') and, a moment later, the permanent on('value') listener = TWO downloads of every table. A no-op listener kept for the session makes both share ONE
+// subscription (documented Firebase SDK behaviour: listeners on the same path share one server listen, and once() is answered from the data that listener already holds). Worst case it is no worse than before.
+function fbEnsureKeepAlive(table) {
+  if (fbKeepAlive[table] || !fbDb) return;
+  fbKeepAlive[table] = true; fbReadStats.keepAlive++;
+  try { fbDb.ref(table).on('value', () => {}, () => { delete fbKeepAlive[table]; }); } catch (e) { delete fbKeepAlive[table]; }
+}
 async function fbReadOnce(table) {   // once('value') replacement used by the startup / Sync Now pulls: fresh over HTTPS while a validation / Sync Now is running
   if (fbFreshReads || fbRevalNeeded) { try { const v = await fbFreshRead(table); return { val: () => v }; } catch (e) { /* fall back */ } }
+  try { fbEnsureKeepAlive(table); } catch (e) {}   // r668
   return fbDb.ref(table).once('value');
 }
+// r668: every target also says (clean) whether THIS device holds anything for that table that still has to be validated against the server, and (label) which live listener feeds it.
+// clean() = nothing unsent / nothing changed on this device since the table was last in sync with the server (same test fbTrackCleanup uses). Anything unclear returns false -> the table is read as before.
 function fbRevalTargets() {
-  const t = SYNC_COLLECTIONS.map(def => ({ table: def.table,
+  const t = SYNC_COLLECTIONS.map(def => ({ table: def.table, label: def.table,
     apply: obj => { fbLastServerSnapshot[def.table] = FB_PROTECTED_TABLES.has(def.table) ? fbStripRvMap(obj) : (obj || {}); applyServerSnapshot(def.table); },
-    pending: () => pendingRemoteApply.has(def.table) || collectionPushInFlight.has(def.table) }));
-  t.push({ table: FB_SETTINGS_TABLE, apply: o => { fbLastServerSnapshot[FB_SETTINGS_TABLE] = o || {}; applySettingsSnapshot(); }, pending: () => settingsApplyPending });
-  t.push({ table: FB_POSTPONED_DONOS_TABLE, apply: o => { fbLastServerSnapshot[FB_POSTPONED_DONOS_TABLE] = o || {}; applyPostponedDoNosSnapshot(); }, pending: () => false });
-  fbBespoke().forEach(d => t.push({ table: d.table, apply: d.apply, pending: d.pending }));
+    pending: () => pendingRemoteApply.has(def.table) || collectionPushInFlight.has(def.table),
+    clean: () => {
+      try {
+        const tb = def.table, base = fbBaseline[tb];
+        if (!base || collectionPushInFlight.has(tb) || pendingRemoteApply.has(tb) || isTableDirty(tb)) return false;
+        const arr = def.getArray();
+        if (arr.length !== Object.keys(base).length) return false;
+        for (let i = 0; i < arr.length; i++) { const k = fbSafeKey(syncKeyOf(arr[i])); if (base[k] === undefined || stableStringify(arr[i]) !== base[k]) return false; }
+        return true;
+      } catch (e) { return false; }
+    } }));
+  t.push({ table: FB_SETTINGS_TABLE, label: 'Settings', apply: o => { fbLastServerSnapshot[FB_SETTINGS_TABLE] = o || {}; applySettingsSnapshot(); }, pending: () => settingsApplyPending,
+    clean: () => { try { if (settingsApplyPending || !fbSettingsOfflineBase || Object.keys(fbSettingsKeep).length) return false; return syncSettingsKeys().every(k => { const l = localStorage.getItem(k); return l === null || l === fbSettingsOfflineBase[k]; }); } catch (e) { return false; } } });
+  t.push({ table: FB_POSTPONED_DONOS_TABLE, label: 'Postponed DOs', apply: o => { fbLastServerSnapshot[FB_POSTPONED_DONOS_TABLE] = o || {}; applyPostponedDoNosSnapshot(); }, pending: () => false,
+    clean: () => { try { const b = fbPostponedOfflineBase; if (!b) return false; return fleetPostponedDoNos.length === b.size && fleetPostponedDoNos.every(d => b.has(d)); } catch (e) { return false; } } });
+  const bespokeLabel = { itemMaster: 'Item Master', skuPrice: 'SKU Price', stockAvail: 'Stock Available', campaignTimeline: 'Campaign Timeline', campaignAcc: 'Campaign Accessories' };
+  fbBespoke().forEach(d => t.push({ table: d.table, label: bespokeLabel[d.name] || d.table, apply: d.apply, pending: d.pending, clean: () => { try { return fbBespokeDiffless(d) && !d.pending(); } catch (e) { return false; } } }));
   return t;
+}
+// r668: 'skip' = nothing to validate for this table AND its live listener is healthy and has had time (5 s, 10 s after a long outage) to deliver anything that changed while this device was away -> no extra download;
+// 'wait' = same, but still inside that settle time; 'fetch' = this device has changes to validate, or the listener is not healthy -> fresh read exactly as in r667.
+function fbRevalDecide(tg) {
+  try {
+    if (!tg.clean || fbConnected !== true || fbNavOffline() || !tg.clean()) return 'fetch';
+    const e = fbListeners[tg.label];
+    if (!e || !e.live || !e.gotSnap) return 'fetch';
+    if (!fbReconnectedAt || fbReconnectedAt < fbRevalStartedAt) return 'fetch';   // r669 (R1 fix)
+    const settle = (Date.now() - fbRevalStartedAt) > 300000 ? 10000 : 5000;
+    if (fbReconnectedAt && Date.now() - fbReconnectedAt < settle) return 'wait';
+    return 'skip';
+  } catch (x) { return 'fetch'; }
 }
 function fbStartReval() {
   if (!fbRevalNeeded) return Promise.resolve();
@@ -13935,6 +14176,10 @@ function fbStartReval() {
     try {
       await Promise.all(fbRevalTargets().map(async tg => {
         if (fbRevalFetched[tg.table]) return;
+        const dec = fbRevalDecide(tg);   // r668
+        if (dec === 'skip') { fbRevalFetched[tg.table] = true; fbRevalSkippedT[tg.table] = true; fbReadStats.skippedClean++; return; }
+        if (dec === 'wait') return;
+        fbReadStats.revals++;
         const stamp0 = fbSnapStamp[tg.table] || 0;
         try {
           const val = await fbFreshRead(tg.table);
@@ -13956,7 +14201,17 @@ function fbRevalProgress() {
   if (!fbRevalNeeded) { fbTrackCleanup(); return; }
   if (fbConnected !== true || fbNavOffline()) return;
   let all = true, needFetch = false;
-  fbRevalTargets().forEach(tg => { if (fbRevalOk[tg.table]) return; if (!fbRevalFetched[tg.table]) needFetch = true; if (fbRevalFetched[tg.table] && !tg.pending()) fbRevalOk[tg.table] = true; else all = false; });
+  fbRevalTargets().forEach(tg => {
+    if (fbRevalOk[tg.table]) return;
+    // r668: a table skipped as 'clean' that has meanwhile been edited on this device is read for real before it is released
+    if (fbRevalFetched[tg.table] && fbRevalSkippedT[tg.table] && fbRevalDecide(tg) === 'fetch') { delete fbRevalFetched[tg.table]; delete fbRevalSkippedT[tg.table]; }
+    if (!fbRevalFetched[tg.table]) {
+      const dec = fbRevalDecide(tg);
+      if (dec === 'skip') { fbRevalFetched[tg.table] = true; fbRevalSkippedT[tg.table] = true; fbReadStats.skippedClean++; }
+      else if (dec === 'fetch') needFetch = true;
+    }
+    if (fbRevalFetched[tg.table] && !tg.pending()) fbRevalOk[tg.table] = true; else all = false;
+  });
   if (all) { fbRevalNeeded = false; fbFreshReads = false; try { renderCloudSyncStatus(); } catch (e) {} return; }
   if (needFetch && !fbRevalRunning && Date.now() >= fbRevalRetryAt) fbStartReval();   // only tables not read yet are fetched; a table that is read but still applying simply waits for the next 2 s tick
 }
@@ -13977,6 +14232,8 @@ function fbTrackCleanup() {
 function fbOnConnectedChange(c) {
   if (c === fbConnected) return;
   fbConnected = c; fbDisconnectedAt = c ? 0 : Date.now();
+  try { if (c) { if (fbEverConnected) fbReadStats.reconnects++; } else fbReadStats.drops++; fbReadStats.connLog.push([Date.now(), c ? 'up' : 'down']); if (fbReadStats.connLog.length > 30) fbReadStats.connLog.shift(); } catch (e) {}   // r674 counters
+  if (c) { fbReconnectedAt = Date.now(); fbRestPollIv = 20000; }   // r668
   if (c) { if (fbEverConnected) { try { fbOnReconnected(); } catch (e) { console.warn(e); } } fbEverConnected = true; }
   else { try { fbEnterOffline(); } catch (e) { console.warn(e); } }
   try { renderCloudSyncStatus(); } catch (e) {}
@@ -14068,10 +14325,11 @@ function pushCollectionDiff(def, opts) {
   const keepBase = FB_BASELINE_TABLES.has(def.table) ? fbBaseline[def.table] : null;
   Object.keys(nowKeyed).forEach(k => {
     const prevStr = (prev[k] !== undefined) ? stableStringify(prev[k]) : undefined;
+    const nowStr = stableStringify(nowKeyed[k]);   // r675: serialised once (was twice)
     // a record unchanged on THIS device since the last sync, but different from the server, means the SERVER is newer - never push our stale copy back over it.
-    if (keepBase && keepBase[k] !== undefined && prevStr !== undefined && stableStringify(nowKeyed[k]) === keepBase[k]) return;
-    if (stableStringify(nowKeyed[k]) === prevStr) return;
-    if (FB_FIELD_LEVEL_TABLES.has(def.table) && prev[k] !== undefined) {
+    if (keepBase && keepBase[k] !== undefined && prevStr !== undefined && nowStr === keepBase[k]) return;
+    if (nowStr === prevStr) return;
+    if ((FB_FIELD_LEVEL_TABLES.has(def.table) || FB_FIELDWRITE_TABLES.has(def.table)) && prev[k] !== undefined) {   // r675: + Inbound_STO and every tracked table
       // HOTFIX HF1: the record already exists on the server -> write ONLY the fields this device changed since its last sync (never the whole, possibly stale, record).
       const bStr = keepBase ? keepBase[k] : undefined;
       if (bStr === undefined) return;   // this device never saw the server copy of this record: the server wins, a possibly stale copy is never pushed
@@ -14082,9 +14340,14 @@ function pushCollectionDiff(def, opts) {
         fbBaseline[def.table][k] = stableStringify(nowKeyed[k]); pendingRemoteApply.add(def.table); return;
       }
       if (!fields.length) return;
-      fields.forEach(f => { updateObj[k + '/' + f] = nowKeyed[k][f] === undefined ? null : nowKeyed[k][f]; });
+      let addedPaths = 0;
+      fields.forEach(f => {
+        if (def.table === 'Garment_Orders' && f === 'skus') { const sub = fbSkuSubWrites(nowKeyed[k].skus, baseRec.skus, prev[k].skus); if (sub) { Object.keys(sub).forEach(p => { updateObj[k + '/skus/' + p] = sub[p]; addedPaths++; }); return; } }   // r675
+        updateObj[k + '/' + f] = nowKeyed[k][f] === undefined ? null : nowKeyed[k][f]; addedPaths++;
+      });
+      if (!addedPaths) return;
       if (FB_PROTECTED_TABLES.has(def.table)) updateObj[k + '/_rv'] = FB_SV;
-      updateObj[k + '/_bv'] = fbBvStamp();   // r610 version stamp (required by the server rules)
+      if (FB_FIELD_LEVEL_TABLES.has(def.table)) updateObj[k + '/_bv'] = fbBvStamp();   // r610 version stamp (required by the server rules for STO / DO / Trips only)
       changed = true; return;
     }
     if (FB_RM_GUARD_TABLES.has(def.table) && prev[k] !== undefined) {   // r632: Raw Material records that already exist on the server are written field-by-field, and never backwards without a person acting
@@ -14101,7 +14364,7 @@ function pushCollectionDiff(def, opts) {
     }
     // r615 (FU7): the server copy of this record is NOT in this device's snapshot cache, yet this device HAS seen the record before (baseline) -> never push the whole local
     // (possibly stale) record over whatever the server holds. Only a record this device created itself (no baseline) is written whole.
-    if ((FB_FIELD_LEVEL_TABLES.has(def.table) || def.table === 'Users') && keepBase && keepBase[k] !== undefined) return;   // r663: Users too - a deleted account is never revived by a device that still holds it
+    if ((FB_FIELD_LEVEL_TABLES.has(def.table) || FB_FIELDWRITE_TABLES.has(def.table) || def.table === 'Users') && keepBase && keepBase[k] !== undefined) return;   // r675: also the tracked tables   // r663: Users too - a deleted account is never revived by a device that still holds it
     updateObj[k] = FB_PROTECTED_TABLES.has(def.table) ? Object.assign({}, nowKeyed[k], { _rv: FB_SV }, (FB_FIELD_LEVEL_TABLES.has(def.table) || FB_RM_GUARD_TABLES.has(def.table) || def.table === 'Users') ? Object.assign({ _bv: fbBvStamp() }, def.table === 'Users' ? { _ub: APP_BUILD_NUM } : {}) : {}) : nowKeyed[k]; changed = true;   // r661: Users carry _bv; r662: and _ub (build number) so the Rules can refuse older builds
   });
   // Oct 14, 2026 (per Shaila: "kalau tkde sapa2 yg delete tkkn hilang" — applies to EVERY table): a push may only delete a record this device itself
@@ -14256,6 +14519,7 @@ function applyServerSnapshot(table) {
   // and the merged result is pushed back up so every device converges on it.
   // Oct 14, 2026: the deliberate-correction rules (recvAdjustedAt) now apply ALWAYS, not just within 60s of a local save, so a stale device can never
   // bring back a value that was manually corrected; only the "higher local qty keeps" rule stays limited to the 60s window.
+  const garmentServerArr = remoteArr;   // r675: what the server really holds (the Garment heal below works on a copy)
   if (table === 'Garment_Orders') {
     const garmentInSaveWindow = typeof garmentLocalSaveAt !== 'undefined' && Date.now() - garmentLocalSaveAt < 60000;
     const localBatches = def.getArray();
@@ -14302,11 +14566,12 @@ function applyServerSnapshot(table) {
     });
     if (healed) remoteArr = copy;
   }
-  const remoteOnlyArr = remoteArr;   // exactly what the server has (before this device's unsent changes are merged back in)
+  const remoteOnlyArr = (table === 'Garment_Orders') ? garmentServerArr : remoteArr;   // exactly what the server has (r675: for Garment the heal is a pending local change, so it is not in the baseline) (before this device's unsent changes are merged back in)
   let keptLocal = false;
   if (FB_BASELINE_TABLES.has(table)) {
     try {
       const base = fbBaseline[table], known = fbGetKnown(table);
+      const pendBase = base ? null : fbPendingLoad(table);   // r675: right after a page reload there is no baseline yet; the unsent edits saved before the reload carry the baseline they started from
       const remoteIdx = new Map(); remoteArr.forEach((r, i) => remoteIdx.set(fbSafeKey(syncKeyOf(r)), i));
       const out = remoteArr.slice();
       def.getArray().forEach(lr => {
@@ -14317,11 +14582,12 @@ function applyServerSnapshot(table) {
           else if (fbRevalNeeded && base && base[k] !== undefined && stableStringify(lr) !== base[k]) { let b0 = null; try { b0 = JSON.parse(base[k]); } catch (e) {} fbLogConflict({ table, key: k, field: '(record deleted on server)', local: lr, server: null, base: b0 }); }   // r633: edited here while offline, deleted on the server meanwhile: server kept, local copy logged
           return;
         }
-        if (base && base[k] !== undefined && stableStringify(lr) !== base[k]) {   // changed here since the last sync -> keep this device's version
+        const bstr = base ? base[k] : (pendBase ? pendBase[k] : undefined);
+        if (bstr !== undefined && stableStringify(lr) !== bstr) {   // changed here since the last sync -> keep this device's version
           const i = remoteIdx.get(k);
           // HOTFIX HF1: keep this device's pending edits ON TOP OF the newer server copy (field by field), not the whole stale local record.
-          const merged = (FB_FIELD_LEVEL_TABLES.has(table) || FB_RM_GUARD_TABLES.has(table) || fbTempTracked.has(table) || table === 'Users') ? fbOverlayLocalOntoServer(remoteArr[i], lr, JSON.parse(base[k]), fbRevalNeeded ? { table, key: k } : null) : lr;
-          if (stableStringify(remoteArr[i]) !== stableStringify(merged)) { out[i] = merged; keptLocal = true; }
+          const merged = (FB_FIELD_LEVEL_TABLES.has(table) || FB_RM_GUARD_TABLES.has(table) || fbTempTracked.has(table) || FB_FIELDWRITE_TABLES.has(table) || table === 'Users') ? fbOverlayLocalOntoServer(remoteArr[i], lr, JSON.parse(bstr), fbRevalNeeded ? { table, key: k } : null, table) : lr;
+          if (stableStringify(remoteArr[i]) !== stableStringify(merged)) { out[i] = merged; keptLocal = true; try { fbReadStats.pendingKept = (fbReadStats.pendingKept || 0) + 1; } catch (e) {} }
         }
       });
       if (keptLocal) { remoteArr = out; if (def.sortKey) remoteArr.sort((a, b) => def.sortKey(a).localeCompare(def.sortKey(b))); }
@@ -19142,8 +19408,11 @@ var distFbLoaded = false;
 function distNormRec(c) { c = c || {}; return { v: DIST_PV, ts: c.ts || Date.now(), groups: (c.groups || []).map(g => ({ colour: g.colour, products: g.products || [], implicit: !!g.implicit })), qcs: c.qcs || [], notPdf: !!c.notPdf }; }
 // Shared cache in Firebase (node DistFormColours/<fileId>): first device reads the PDF, every other device just loads the result.
 var distFbFolderIds = new Set();
+var distSharedLastAt = 0;   // r671: shared colour/folder/link nodes are re-downloaded at most every 30 min (was every 3 min on every device)
 async function distLoadShared() {
   if (typeof fbDb === 'undefined' || !fbDb) return;
+  if (distFbLoaded && Date.now() - distSharedLastAt < 1800000) return;
+  distSharedLastAt = Date.now();
   try {
     const snap = await fbDb.ref('DistFormColours').once('value'), v = snap.val() || {};
     Object.keys(v).forEach(id => { if ((v[id].v || 0) >= DIST_PV && (!distColourCache[id] || distColourCache[id].err)) distColourCache[id] = distNormRec(v[id]); });
@@ -29622,6 +29891,7 @@ function cloudSyncReconcile(force) {
   cloudSyncReconcileRunning = true;
   try {
     SYNC_COLLECTIONS.forEach(def => {
+      if (FB_BASELINE_TABLES.has(def.table)) fbPendingTrack(def);   // r675: keep the list of unsent edits current (also while offline / held)
       if (isTableDirty(def.table)) return;
       // While someone is typing, only the STO / DO / Trip / Inbound tables keep pushing (limited to records changed on this device); everything else waits as before.
       if (typingNow && !FB_KEEP_LOCAL_TABLES.has(def.table)) return;
@@ -29790,12 +30060,16 @@ function renderCloudSyncStatus() {
 // if it is down and WAITS for it, (3) proves the server is readable with a real round-trip, (4) runs the normal pull / reconcile, (5) waits for the pushes to be confirmed.
 // It only reports success after those steps; otherwise it shows exactly which step failed.
 let fbSyncNowBusy = false;
+let fbLastFullFreshAt = 0;   // r672: time of the last Sync Now that re-read every table from the server
+function fbPushStateAny() { try { return Object.keys(fbPushState).length > 0; } catch (e) { return true; } }
 const fbSleep = ms => new Promise(r => setTimeout(r, ms));
 async function fbSyncNow() {
   if (fbSyncNowBusy || !fbDb) return;
   fbSyncNowBusy = true; cloudSyncStatus = 'syncing'; cloudSyncLastError = ''; fbCloudErrorFromPush = false;
   try { renderCloudSyncStatus(); } catch (e) {}
   let failure = '';
+  // r672: judged BEFORE fbRetryNow() clears the error state; a push error, a disconnect since the last full read, or an unhealthy listener always means a full fresh read
+  const fbSnHealthy = fbConnected === true && !fbRevalNeeded && !fbNavOffline() && !fbActiveErrorText() && !fbPushStateAny() && !(fbReconnectedAt > fbLastFullFreshAt) && (Date.now() - fbLastFullFreshAt) < 600000;
   try {
     fbRetryNow();
     if (fbConnected !== true) {
@@ -29814,7 +30088,14 @@ async function fbSyncNow() {
       catch (e) { failure = 'Cannot read from Firebase: ' + fbClassifyError(e).text; }
     }
     if (!failure) {
-      fbFreshReads = true;
+      // r675: unsent edits are sent FIRST (same push as every 2 s) and the pushes are awaited; anything that could not be sent stays pending and is merged underneath the fresh server data below, never replaced by it
+      try { cloudSyncReconcile(true); } catch (e) {}
+      { const tp = Date.now(); while (collectionPushInFlight.size && Date.now() - tp < 8000) await fbSleep(250); }
+      // r672 BANDWIDTH: a fresh (uncached, HTTPS) re-read of EVERY table = a full-database download on every press. It is kept for the first press and whenever anything looks unhealthy
+      // (offline / validation running / an active error / a parked push). A repeat press within 10 min on a healthy, connected device reads through the live listeners instead (no download);
+      // each table is still merged and pushed with the same rules, and a stuck listener is still re-attached below.
+      const fbSnCached = fbSnHealthy && fbConnected === true && !fbRevalNeeded;
+      if (fbSnCached) { fbReadStats.syncNowCached = (fbReadStats.syncNowCached || 0) + 1; } else { fbFreshReads = true; fbLastFullFreshAt = Date.now(); fbReadStats.syncNowFresh = (fbReadStats.syncNowFresh || 0) + 1; }
       try { fbForceStuckListeners(); } catch (e) {}
       await Promise.all([initialCloudSync(), initialItemMasterCloudSync(), initialStockAvailableCloudSync(), initialCampaignTimelineCloudSync(), initialSkuPriceCloudSync()].map(p => Promise.resolve(p).catch(e => { failure = failure || ('Sync step failed: ' + fbClassifyError(e).text); })));
       if (cloudSyncStatus === 'error' && cloudSyncLastError && !fbActiveErrorText()) failure = failure || cloudSyncLastError;   // the pull itself reported an error
@@ -42170,7 +42451,7 @@ try {
   rnRun();
 } catch (e) { console.warn('rownum setup failed', e); }
 // Build stamp (shown in the browser tab title) so it's easy to confirm which version of this file is running.
-const APP_BUILD_LABEL = '16Dec-r667-FIRSTSYNCQUOTA';
+const APP_BUILD_LABEL = '23Dec-r678-STORAGE-COMPRESS';
 const APP_BUILD_NUM = Number((APP_BUILD_LABEL.match(/r(\d+)/) || [])[1]) || 0;
 try { document.title = document.title.replace(/ · build .*$/, '') + ' · build ' + APP_BUILD_LABEL; } catch (e) {}
 // Visible build label in the sidebar (under the date) so the running version can be checked without reading the browser tab.
